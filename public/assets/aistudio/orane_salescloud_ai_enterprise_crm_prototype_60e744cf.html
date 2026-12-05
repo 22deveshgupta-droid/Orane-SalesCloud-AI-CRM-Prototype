@@ -1,0 +1,2293 @@
+k: '#021E42',
+            sfBlue: '#0176D3',
+            sfBlueHover: '#014486',
+            sfBg: '#F3F3F3',
+            sfBorder: '#DDDBDA',<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orane SalesCloud AI | Salesforce CRM Enterprise Prototype</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            sfNavy: '#032D60',
+            sfNavyDar
+            sfSuccess: '#2E844A',
+            sfWarning: '#FE9339',
+            sfDanger: '#EA001E',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom Scrollbars & Salesforce Lightning Utilities */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F3F3F3; }
+    ::-webkit-scrollbar-thumb { background: #C9C7C5; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #969492; }
+
+    .chevron-step {
+      clip-path: polygon(0% 0%, calc(100% - 12px) 0%, 100% 50%, calc(100% - 12px) 100%, 0% 100%, 12px 50%);
+    }
+    .chevron-step:first-child {
+      clip-path: polygon(0% 0%, calc(100% - 12px) 0%, 100% 50%, calc(100% - 12px) 100%, 0% 100%);
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #printable-quote-area, #printable-quote-area * { visibility: visible; }
+      #printable-quote-area {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white;
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body class="bg-sfBg text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== GLOBAL SALESFORCE LIGHTNING HEADER ==================== -->
+  <header class="bg-sfNavy text-white shadow-md sticky top-0 z-40">
+    <!-- Top Utility Bar -->
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3 border-b border-white/10">
+      <div class="flex items-center gap-3">
+        <!-- App Launcher Waffle -->
+        <div class="w-9 h-9 rounded-lg bg-sfBlue flex items-center justify-center shadow-inner cursor-pointer hover:bg-sfBlueHover transition" onclick="switchTab('home')" title="Orane SalesCloud App Launcher">
+          <i class="fa-solid fa-cloud text-white text-base"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-base sm:text-lg tracking-tight">Orane SalesCloud AI</span>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/20 text-sky-200 border border-sky-400/30">
+              Sales Cloud Simulation
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-300 hidden sm:block">Devesh Gupta (0251mMBA289) • Course: DBS-PC-ET-701-T</p>
+        </div>
+      </div>
+
+      <!-- Global Quick Search -->
+      <div class="hidden lg:flex items-center flex-1 max-w-md mx-4">
+        <div class="relative w-full">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input id="globalSearchInput" type="text" placeholder="Quick jump: search accounts, leads, or deals..."
+            oninput="handleGlobalSearch(this.value)"
+            class="w-full pl-9 pr-3 py-1.5 rounded-lg bg-white/10 border border-white/20 text-sm text-white placeholder-slate-300 focus:outline-none focus:bg-white focus:text-slate-900 focus:placeholder-slate-400 transition" />
+        </div>
+      </div>
+
+      <!-- Right Action Buttons: Test Cases / Publish Guide & Reset -->
+      <div class="flex items-center gap-2">
+        <button onclick="openModal('publishModal')"
+          class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow transition cursor-pointer">
+          <i class="fa-solid fa-rocket"></i>
+          <span>Publish & Test Cases</span>
+        </button>
+        <button onclick="openModal('resetModal')"
+          class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium flex items-center gap-1.5 border border-white/15 transition cursor-pointer"
+          title="Reset to 24 Pre-Loaded Synthetic Records">
+          <i class="fa-solid fa-rotate-right"></i>
+          <span class="hidden sm:inline">Reset Demo</span>
+        </button>
+        <div class="hidden xl:flex items-center gap-2 pl-2 border-l border-white/15 text-xs font-semibold text-slate-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span>Devesh Gupta (0251mMBA289)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Primary 6-Tab Navigation Bar -->
+    <nav class="max-w-[1440px] mx-auto px-2 sm:px-6 flex items-center overflow-x-auto no-scrollbar">
+      <button data-tab="home" onclick="switchTab('home')" class="nav-tab px-4 py-2.5 text-xs sm:text-sm font-semibold flex items-center gap-2 border-b-[3px] border-transparent text-slate-200 hover:text-white hover:bg-white/5 whitespace-nowrap transition cursor-pointer">
+        <i class="fa-solid fa-house text-xs"></i> Home
+      </button>
+      <button data-tab="leads" onclick="switchTab('leads')" class="nav-tab px-4 py-2.5 text-xs sm:text-sm font-semibold flex items-center gap-2 border-b-[3px] border-transparent text-slate-200 hover:text-white hover:bg-white/5 whitespace-nowrap transition cursor-pointer">
+        <i class="fa-solid fa-user-plus text-xs"></i> Leads <span id="navLeadBadge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-white/15">24</span>
+      </button>
+      <button data-tab="accounts" onclick="switchTab('accounts')" class="nav-tab px-4 py-2.5 text-xs sm:text-sm font-semibold flex items-center gap-2 border-b-[3px] border-transparent text-slate-200 hover:text-white hover:bg-white/5 whitespace-nowrap transition cursor-pointer">
+        <i class="fa-solid fa-building text-xs"></i> Accounts <span id="navAccBadge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-white/15">23</span>
+      </button>
+      <button data-tab="opportunities" onclick="switchTab('opportunities')" class="nav-tab px-4 py-2.5 text-xs sm:text-sm font-semibold flex items-center gap-2 border-b-[3px] border-transparent text-slate-200 hover:text-white hover:bg-white/5 whitespace-nowrap transition cursor-pointer">
+        <i class="fa-solid fa-crown text-xs"></i> Opportunities <span id="navOppBadge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-white/15">23</span>
+      </button>
+      <button data-tab="quotes" onclick="switchTab('quotes')" class="nav-tab px-4 py-2.5 text-xs sm:text-sm font-semibold flex items-center gap-2 border-b-[3px] border-transparent text-slate-200 hover:text-white hover:bg-white/5 whitespace-nowrap transition cursor-pointer">
+        <i class="fa-solid fa-file-invoice-dollar text-xs"></i> Quotes <span id="navQuoteBadge" class="px-1.5 py-0.2 rounded-full text-[10px] bg-white/15">15</span>
+      </button>
+      <button data-tab="reports" onclick="switchTab('reports')" class="nav-tab px-4 py-2.5 text-xs sm:text-sm font-semibold flex items-center gap-2 border-b-[3px] border-transparent text-slate-200 hover:text-white hover:bg-white/5 whitespace-nowrap transition cursor-pointer">
+        <i class="fa-solid fa-chart-column text-xs"></i> Reports
+      </button>
+    </nav>
+  </header>
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==================== MAIN WORKSPACE CONTAINER ==================== -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- LIVE EXECUTIVE KPI STRIP (Always visible across Home & Reports, compact on other tabs) -->
+    <section id="kpiStrip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-xl border border-sfBorder p-4 shadow-sm border-t-4 border-t-sfBlue">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Gross Pipeline</span>
+          <span class="w-8 h-8 rounded-lg bg-sky-50 text-sfBlue flex items-center justify-center"><i class="fa-solid fa-sack-dollar"></i></span>
+        </div>
+        <div id="kpiGrossPipeline" class="text-2xl font-extrabold text-slate-900 mt-1">₹ 0</div>
+        <div id="kpiGrossSub" class="text-xs text-sfBlue font-medium mt-1">0 Enterprise Deals</div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-sfBorder p-4 shadow-sm border-t-4 border-t-sfSuccess">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Weighted Forecast</span>
+          <span class="w-8 h-8 rounded-lg bg-emerald-50 text-sfSuccess flex items-center justify-center"><i class="fa-solid fa-chart-line"></i></span>
+        </div>
+        <div id="kpiWeightedForecast" class="text-2xl font-extrabold text-slate-900 mt-1">₹ 0</div>
+        <div id="kpiWeightedSub" class="text-xs text-sfSuccess font-medium mt-1">Probability-Adjusted Revenue</div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-sfBorder p-4 shadow-sm border-t-4 border-t-purple-600">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Overall Win Rate</span>
+          <span class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center"><i class="fa-solid fa-trophy"></i></span>
+        </div>
+        <div id="kpiWinRate" class="text-2xl font-extrabold text-slate-900 mt-1">0%</div>
+        <div id="kpiWinSub" class="text-xs text-purple-700 font-medium mt-1">0 Closed Won Deals</div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-sfBorder p-4 shadow-sm border-t-4 border-t-amber-500">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Average Deal Size</span>
+          <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-scale-balanced"></i></span>
+        </div>
+        <div id="kpiAvgDeal" class="text-2xl font-extrabold text-slate-900 mt-1">₹ 0</div>
+        <div id="kpiAvgSub" class="text-xs text-amber-700 font-medium mt-1">Across 6 B2B Industry Sectors</div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1: HOME (EXECUTIVE COMMAND CENTER) ==================== -->
+    <section id="tab-home" class="tab-panel space-y-5">
+      <!-- Welcome & Quick Assignment Context Banner -->
+      <div class="bg-white rounded-xl border border-sfBorder p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sfNavy text-white">Orane Consulting Evaluation</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 text-sfBlue border border-sky-200">Submitted to: Prof. Sameeek Ghosh</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-900">B2B Lead-to-Quote-to-Close Command Center</h1>
+          <p class="text-sm text-slate-600 mt-1">
+            Simulate end-to-end Salesforce Sales Cloud operations: qualify and convert B2B leads in one click, advance opportunities across probability-weighted stages, generate GST-compliant commercial quotes, and inspect real-time executive analytics.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <button onclick="openModal('newLeadModal')" class="px-4 py-2.5 rounded-lg bg-sfBlue hover:bg-sfBlueHover text-white text-sm font-semibold shadow-sm flex items-center gap-2 transition cursor-pointer">
+            <i class="fa-solid fa-plus"></i> New B2B Lead
+          </button>
+          <button onclick="quickJumpBenchmark()" class="px-4 py-2.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-sm font-semibold flex items-center gap-2 transition cursor-pointer">
+            <i class="fa-solid fa-flask"></i> Run Benchmark TC-01 (LD-2026-021)
+          </button>
+        </div>
+      </div>
+
+      <!-- Home Two-Column Operational Overview -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Left 2 Cols: Embedded Live Stage Forecast & Hot Leads Ready for Conversion -->
+        <div class="lg:col-span-2 space-y-5">
+          <!-- Hot Qualified Leads Ready to Convert -->
+          <div class="bg-white rounded-xl border border-sfBorder shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-sfBorder flex items-center justify-between bg-slate-50/70">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-fire text-red-500"></i>
+                <h2 class="font-bold text-slate-900 text-sm sm:text-base">Qualified Leads Ready for One-Click Conversion</h2>
+              </div>
+              <button onclick="switchTab('leads')" class="text-xs font-semibold text-sfBlue hover:underline cursor-pointer">View All Leads →</button>
+            </div>
+            <div id="homeHotLeadsList" class="divide-y divide-sfBorder"></div>
+          </div>
+
+          <!-- Top High-Value Opportunities -->
+          <div class="bg-white rounded-xl border border-sfBorder shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-sfBorder flex items-center justify-between bg-slate-50/70">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-crown text-amber-500"></i>
+                <h2 class="font-bold text-slate-900 text-sm sm:text-base">Priority Active Opportunities</h2>
+              </div>
+              <button onclick="switchTab('opportunities')" class="text-xs font-semibold text-sfBlue hover:underline cursor-pointer">Open Pipeline Board →</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wider border-b border-sfBorder">
+                    <th class="py-2.5 px-4">Deal / Account</th>
+                    <th class="py-2.5 px-4">Stage</th>
+                    <th class="py-2.5 px-4 text-right">Gross Amount</th>
+                    <th class="py-2.5 px-4 text-right">Weighted</th>
+                    <th class="py-2.5 px-4 text-center">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="homeTopOppsTable" class="divide-y divide-sfBorder"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 1 Col: Live Audit Activity Feed & Assignment Verification Checklist -->
+        <div class="space-y-5">
+          <div class="bg-white rounded-xl border border-sfBorder p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                <i class="fa-solid fa-clock-rotate-left text-sfBlue"></i> Live System Audit Trail
+              </h2>
+              <span class="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Real-Time
+              </span>
+            </div>
+            <div id="activityFeedList" class="space-y-2.5 max-h-[300px] overflow-y-auto pr-1 text-xs"></div>
+          </div>
+
+          <div class="bg-sfNavy text-white rounded-xl p-4 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-sky-300">CIA Assignment Verification</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">5/5 Modules Live</span>
+            </div>
+            <ul class="space-y-2 text-xs text-slate-200">
+              <li class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-400 mt-0.5"></i> <span><b>Module 1:</b> Lead Capture & Idempotent Conversion</span></li>
+              <li class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-400 mt-0.5"></i> <span><b>Module 2:</b> Account & Contact Master (24+ Records)</span></li>
+              <li class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-400 mt-0.5"></i> <span><b>Module 3:</b> 6-Stage Opportunity Probability Engine</span></li>
+              <li class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-400 mt-0.5"></i> <span><b>Module 4:</b> Multi-SKU Quote & 18% GST Calculator</span></li>
+              <li class="flex items-start gap-2"><i class="fa-solid fa-circle-check text-emerald-400 mt-0.5"></i> <span><b>Module 5:</b> 2 Dynamic Reports + CSV Export</span></li>
+            </ul>
+            <button onclick="openModal('publishModal')" class="w-full py-2 rounded-lg bg-sfBlue hover:bg-sfBlueHover text-white text-xs font-semibold transition cursor-pointer">
+              View Test Cases (TC-01 to TC-03) & Hosting Guide
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: LEADS (MODULE 1) ==================== -->
+    <section id="tab-leads" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-xl border border-sfBorder p-4 sm:p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-sfBlue">Module 1 • Lead Intake & Qualification</span>
+          <h1 class="text-xl font-bold text-slate-900">B2B Leads Directory & Idempotent Conversion</h1>
+          <p class="text-xs text-slate-500 mt-0.5">Qualify prospects and execute One-Click Conversion to spawn linked Account, Contact & Opportunity records.</p>
+        </div>
+        <button onclick="openModal('newLeadModal')" class="px-4 py-2.5 rounded-lg bg-sfBlue hover:bg-sfBlueHover text-white text-sm font-semibold shadow-sm flex items-center gap-2 self-start md:self-auto transition cursor-pointer">
+          <i class="fa-solid fa-user-plus"></i> New Lead
+        </button>
+      </div>
+
+      <!-- Filters Bar -->
+      <div class="bg-white rounded-xl border border-sfBorder p-4 shadow-sm flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <div class="relative flex-1 max-w-md">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input id="leadSearchInput" type="text" placeholder="Search by Lead ID, Name, Company, or Industry..."
+            oninput="renderLeads()"
+            class="w-full pl-9 pr-3 py-2 rounded-lg border border-sfBorder text-sm focus:outline-none focus:border-sfBlue" />
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <select id="leadStatusFilter" onchange="renderLeads()" class="px-3 py-2 rounded-lg border border-sfBorder text-sm bg-white focus:outline-none focus:border-sfBlue">
+            <option value="ALL">Status: All Leads</option>
+            <option value="Qualified">Qualified (Ready)</option>
+            <option value="Working">Working</option>
+            <option value="New">New</option>
+            <option value="Converted">Converted (Locked)</option>
+            <option value="Unqualified">Unqualified</option>
+          </select>
+          <select id="leadRatingFilter" onchange="renderLeads()" class="px-3 py-2 rounded-lg border border-sfBorder text-sm bg-white focus:outline-none focus:border-sfBlue">
+            <option value="ALL">Rating: All</option>
+            <option value="Hot">🔥 Hot</option>
+            <option value="Warm">☀️ Warm</option>
+            <option value="Cold">❄️ Cold</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Leads Table -->
+      <div class="bg-white rounded-xl border border-sfBorder shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 text-[11px] uppercase tracking-wider border-b border-sfBorder">
+                <th class="py-3 px-4">Lead ID</th>
+                <th class="py-3 px-4">Prospect & Role</th>
+                <th class="py-3 px-4">Company & Industry</th>
+                <th class="py-3 px-4">Source</th>
+                <th class="py-3 px-4">Rating</th>
+                <th class="py-3 px-4 text-right">Est. Budget</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4 text-right">Conversion Action</th>
+              </tr>
+            </thead>
+            <tbody id="leadsTableBody" class="divide-y divide-sfBorder"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ACCOUNTS (MODULE 2) ==================== -->
+    <section id="tab-accounts" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-xl border border-sfBorder p-4 sm:p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-sfBlue">Module 2 • Enterprise Client Master</span>
+          <h1 class="text-xl font-bold text-slate-900">Account & Contact Master Directory</h1>
+          <p class="text-xs text-slate-500 mt-0.5">Click any enterprise Account row to inspect its 360° relationship view (Linked Contacts, Opportunities & Quotes).</p>
+        </div>
+        <div class="relative w-full md:w-80">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input id="accountSearchInput" type="text" placeholder="Search Account, Contact, or Sector..."
+            oninput="renderAccounts()"
+            class="w-full pl-9 pr-3 py-2 rounded-lg border border-sfBorder text-sm focus:outline-none focus:border-sfBlue" />
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-sfBorder shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 text-[11px] uppercase tracking-wider border-b border-sfBorder">
+                <th class="py-3 px-4">Account ID</th>
+                <th class="py-3 px-4">Enterprise Account Name</th>
+                <th class="py-3 px-4">Industry Vertical</th>
+                <th class="py-3 px-4">Primary Contact & Role</th>
+                <th class="py-3 px-4">Tier</th>
+                <th class="py-3 px-4 text-center">Opportunities</th>
+                <th class="py-3 px-4 text-right">Lifetime Won Rev.</th>
+                <th class="py-3 px-4 text-right">360° View</th>
+              </tr>
+            </thead>
+            <tbody id="accountsTableBody" class="divide-y divide-sfBorder"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: OPPORTUNITIES (MODULE 3) ==================== -->
+    <section id="tab-opportunities" class="tab-panel hidden space-y-4">
+      <!-- Header & View Toggle -->
+      <div class="bg-white rounded-xl border border-sfBorder p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-sfBlue">Module 3 • Sales Pipeline & Stage Probability Engine</span>
+          <h1 class="text-xl font-bold text-slate-900">Enterprise Opportunity Pipeline</h1>
+          <p class="text-xs text-slate-500 mt-0.5">Weighted Forecast auto-calculates as <b>Gross Amount × Stage Probability</b>. Guardrails enforce Quote validation before Closed Won.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-lg border border-sfBorder p-0.5 bg-slate-100">
+            <button id="btnViewTable" onclick="setOppView('table')" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-white text-sfNavy shadow-sm transition cursor-pointer">
+              <i class="fa-solid fa-table-list mr-1"></i> Pipeline Table
+            </button>
+            <button id="btnViewKanban" onclick="setOppView('kanban')" class="px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+              <i class="fa-solid fa-columns mr-1"></i> Kanban Board
+            </button>
+          </div>
+          <button onclick="openModal('newOppModal')" class="px-3.5 py-2 rounded-lg bg-sfBlue hover:bg-sfBlueHover text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-1.5 transition cursor-pointer">
+            <i class="fa-solid fa-plus"></i> New Opportunity
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Salesforce Lightning Chevron Stage Path for Highlighted Deal -->
+      <div class="bg-white rounded-xl border border-sfBorder p-4 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Active Stage Path Inspector:</span>
+            <select id="activePathOppSelect" onchange="renderStagePath()" class="px-2.5 py-1 rounded-lg border border-sfBorder text-xs sm:text-sm font-semibold text-sfNavy bg-slate-50 focus:outline-none focus:border-sfBlue"></select>
+          </div>
+          <div id="activePathMeta" class="text-xs text-slate-600 font-medium"></div>
+        </div>
+        <!-- 6-Stage Chevron Bar -->
+        <div id="chevronPathContainer" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1"></div>
+      </div>
+
+      <!-- Opportunity Table View -->
+      <div id="oppTableView" class="bg-white rounded-xl border border-sfBorder shadow-sm overflow-hidden">
+        <div class="p-3.5 border-b border-sfBorder flex flex-col sm:flex-row gap-3 justify-between bg-slate-50/60">
+          <div class="relative flex-1 max-w-sm">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input id="oppSearchInput" type="text" placeholder="Filter deals or accounts..." oninput="renderOpportunities()"
+              class="w-full pl-9 pr-3 py-1.5 rounded-lg border border-sfBorder text-sm bg-white focus:outline-none focus:border-sfBlue" />
+          </div>
+          <select id="oppStageFilter" onchange="renderOpportunities()" class="px-3 py-1.5 rounded-lg border border-sfBorder text-sm bg-white focus:outline-none focus:border-sfBlue">
+            <option value="ALL">All Pipeline Stages</option>
+            <option value="Qualification">Qualification (20%)</option>
+            <option value="Needs Analysis">Needs Analysis (40%)</option>
+            <option value="Proposal/Quote">Proposal/Quote (60%)</option>
+            <option value="Negotiation">Negotiation (80%)</option>
+            <option value="Closed Won">Closed Won (100%)</option>
+            <option value="Closed Lost">Closed Lost (0%)</option>
+          </select>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 text-[11px] uppercase tracking-wider border-b border-sfBorder">
+                <th class="py-3 px-4">Opp ID</th>
+                <th class="py-3 px-4">Opportunity & Account</th>
+                <th class="py-3 px-4">Pipeline Stage</th>
+                <th class="py-3 px-4 text-center">Prob.</th>
+                <th class="py-3 px-4 text-right">Gross Amount</th>
+                <th class="py-3 px-4 text-right">Weighted Forecast</th>
+                <th class="py-3 px-4 text-right">Quote & Actions</th>
+              </tr>
+            </thead>
+            <tbody id="oppTableBody" class="divide-y divide-sfBorder"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Opportunity Kanban Board View -->
+      <div id="oppKanbanView" class="hidden grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-3"></div>
+    </section>
+
+    <!-- ==================== TAB 5: QUOTES (MODULE 4) ==================== -->
+    <section id="tab-quotes" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-xl border border-sfBorder p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-sfBlue">Module 4 • Commercial Proposal & CPQ Calculator</span>
+          <h1 class="text-xl font-bold text-slate-900">Automated Commercial Quote & Pricing Builder</h1>
+          <p class="text-xs text-slate-500 mt-0.5">Configure enterprise software & consulting SKUs, apply negotiated discounts, auto-compute 18% GST, and generate client proposals.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="text-xs font-semibold text-slate-600">Select Opportunity:</label>
+          <select id="quoteOppSelect" onchange="loadQuoteForOpportunity(this.value)" class="px-3 py-2 rounded-lg border border-sfBorder text-sm font-semibold text-sfNavy bg-slate-50 focus:outline-none focus:border-sfBlue"></select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Left 2 Cols: Line-Item Builder -->
+        <div class="lg:col-span-2 bg-white rounded-xl border border-sfBorder shadow-sm overflow-hidden flex flex-col">
+          <div class="px-5 py-3.5 border-b border-sfBorder bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span id="quoteHeaderId" class="text-xs font-bold text-sfBlue uppercase">Quote #QT-2026-021</span>
+              <h2 id="quoteHeaderTitle" class="font-bold text-slate-900 text-base">Commercial Line Items</h2>
+            </div>
+            <button onclick="addQuoteLineItem()" class="px-3 py-1.5 rounded-lg bg-sfBlue hover:bg-sfBlueHover text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+              <i class="fa-solid fa-plus"></i> Add SKU Line
+            </button>
+          </div>
+
+          <div class="overflow-x-auto flex-1">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wider border-b border-sfBorder">
+                  <th class="py-2.5 px-4">Enterprise SKU / Consulting Package</th>
+                  <th class="py-2.5 px-3 w-20 text-center">Qty</th>
+                  <th class="py-2.5 px-3 w-32 text-right">Unit Price (₹)</th>
+                  <th class="py-2.5 px-3 w-24 text-center">Disc %</th>
+                  <th class="py-2.5 px-4 text-right">Net Line Total</th>
+                  <th class="py-2.5 px-3 w-10"></th>
+                </tr>
+              </thead>
+              <tbody id="quoteLinesBody" class="divide-y divide-sfBorder"></tbody>
+            </table>
+          </div>
+
+          <!-- Existing Saved Quotes Directory Strip -->
+          <div class="p-4 border-t border-sfBorder bg-slate-50">
+            <div class="text-xs font-bold text-slate-600 mb-2">Saved Commercial Quotes Repository (<span id="savedQuotesCount">15</span> Quotes):</div>
+            <div id="savedQuotesChips" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- Right 1 Col: Automated Financial Summary & Proposal Generator -->
+        <div class="bg-white rounded-xl border border-sfBorder p-5 shadow-sm flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div class="border-b border-sfBorder pb-3">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Financial Pricing Summary</span>
+              <h3 id="quoteClientSummary" class="font-bold text-slate-900 text-base mt-0.5">Client Account</h3>
+              <p id="quoteContactSummary" class="text-xs text-slate-500">Prepared For Contact</p>
+            </div>
+
+            <div class="space-y-2.5 text-sm">
+              <div class="flex justify-between text-slate-600">
+                <span>Gross List Subtotal:</span>
+                <span id="qGrossSubtotal" class="font-semibold text-slate-900">₹ 0</span>
+              </div>
+              <div class="flex justify-between text-emerald-700">
+                <span>Applied Volume Discount:</span>
+                <span id="qTotalDiscount" class="font-semibold">- ₹ 0</span>
+              </div>
+              <div class="flex justify-between text-slate-600 border-t border-dashed border-sfBorder pt-2">
+                <span>Net Taxable Value:</span>
+                <span id="qTaxableValue" class="font-semibold text-slate-900">₹ 0</span>
+              </div>
+              <div class="flex justify-between text-slate-600">
+                <span>GST (18%):</span>
+                <span id="qGstAmount" class="font-semibold text-slate-900">+ ₹ 0</span>
+              </div>
+              <div class="flex justify-between items-center bg-sky-50 border border-sky-200 rounded-xl p-3 mt-3">
+                <span class="font-bold text-sfNavy">Net Payable Quote:</span>
+                <span id="qNetPayable" class="text-lg font-extrabold text-sfBlue">₹ 0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2.5 pt-2">
+            <button onclick="saveCurrentQuote()" class="w-full py-2.5 rounded-lg bg-sfBlue hover:bg-sfBlueHover text-white text-sm font-semibold shadow-sm flex items-center justify-center gap-2 transition cursor-pointer">
+              <i class="fa-solid fa-floppy-disk"></i> Save & Link Quote to Opportunity
+            </button>
+            <button onclick="openQuotePreviewModal()" class="w-full py-2.5 rounded-lg bg-sfSuccess hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm flex items-center justify-center gap-2 transition cursor-pointer">
+              <i class="fa-solid fa-file-pdf"></i> Preview / Print Commercial Proposal
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: REPORTS (MODULE 5) ==================== -->
+    <section id="tab-reports" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-xl border border-sfBorder p-4 sm:p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-sfBlue">Module 5 • Real-Time Decision Intelligence</span>
+          <h1 class="text-xl font-bold text-slate-900">Dynamic Sales Forecast & Sector Performance Reports</h1>
+          <p class="text-xs text-slate-500 mt-0.5">Live analytical engine synchronized with CRM pipeline transactions. Filter by sector or export executive CSV data.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="reportIndustryFilter" onchange="renderReports()" class="px-3 py-2 rounded-lg border border-sfBorder text-sm bg-slate-50 font-medium focus:outline-none focus:border-sfBlue">
+            <option value="ALL">Industry Filter: All Sectors</option>
+            <option value="BFSI">BFSI</option>
+            <option value="Manufacturing & FMCG">Manufacturing & FMCG</option>
+            <option value="Retail">Retail</option>
+            <option value="IT & SaaS">IT & SaaS</option>
+            <option value="Healthcare & Pharma">Healthcare & Pharma</option>
+            <option value="Supply Chain & Logistics">Supply Chain & Logistics</option>
+          </select>
+          <button onclick="exportReportsCSV()" class="px-3.5 py-2 rounded-lg bg-sfNavy hover:bg-sfNavyDark text-white text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-sm transition cursor-pointer">
+            <i class="fa-solid fa-download"></i> Export CSV Report
+          </button>
+        </div>
+      </div>
+
+      <!-- Two Dynamic Business Reports Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- DYNAMIC REPORT 1: Gross vs. Weighted Pipeline by Stage -->
+        <div class="bg-white rounded-xl border border-sfBorder p-5 shadow-sm space-y-4">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-sfBlue">Dynamic Report 1</span>
+              <h2 class="font-bold text-slate-900 text-base">Gross vs. Weighted Pipeline by Stage</h2>
+              <p class="text-xs text-slate-500">Compares unadjusted pipeline against probability-adjusted expected revenue.</p>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] font-semibold">
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-sky-300 inline-block"></span> Gross</span>
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-sfBlue inline-block"></span> Weighted</span>
+            </div>
+          </div>
+
+          <!-- Dynamic Visual Bar Chart 1 -->
+          <div id="report1Chart" class="space-y-3 pt-2"></div>
+
+          <!-- Breakdown Table 1 -->
+          <div class="overflow-x-auto border-t border-sfBorder pt-3">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="text-slate-500 uppercase border-b border-sfBorder">
+                  <th class="py-2">Stage</th>
+                  <th class="py-2 text-center">Deals</th>
+                  <th class="py-2 text-center">Prob.</th>
+                  <th class="py-2 text-right">Gross Pipeline</th>
+                  <th class="py-2 text-right">Weighted Forecast</th>
+                </tr>
+              </thead>
+              <tbody id="report1TableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- DYNAMIC REPORT 2: Realized Revenue & Win Rate by Industry Vertical -->
+        <div class="bg-white rounded-xl border border-sfBorder p-5 shadow-sm space-y-4">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-sfSuccess">Dynamic Report 2</span>
+              <h2 class="font-bold text-slate-900 text-base">Realized Revenue & Win Rate by Industry</h2>
+              <p class="text-xs text-slate-500">Evaluates Closed Won revenue realization and deal conversion efficiency across sectors.</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-sfSuccess border border-emerald-200">Live Sync</span>
+          </div>
+
+          <!-- Dynamic Visual Bar Chart 2 -->
+          <div id="report2Chart" class="space-y-3 pt-2"></div>
+
+          <!-- Breakdown Table 2 -->
+          <div class="overflow-x-auto border-t border-sfBorder pt-3">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="text-slate-500 uppercase border-b border-sfBorder">
+                  <th class="py-2">Industry Vertical</th>
+                  <th class="py-2 text-center">Total Deals</th>
+                  <th class="py-2 text-center">Won</th>
+                  <th class="py-2 text-center">Win Rate</th>
+                  <th class="py-2 text-right">Closed Won Rev.</th>
+                </tr>
+              </thead>
+              <tbody id="report2TableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lead Source Conversion Attribution Summary -->
+      <div class="bg-white rounded-xl border border-sfBorder p-5 shadow-sm">
+        <h3 class="font-bold text-slate-900 text-sm mb-3 flex items-center gap-2">
+          <i class="fa-solid fa-bullseye text-sfBlue"></i> Marketing Attribution: Pipeline & Win Performance by Lead Source
+        </h3>
+        <div id="leadSourceAttributionGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER DISCLAIMER ==================== -->
+  <footer class="bg-white border-t border-sfBorder mt-10">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div class="font-semibold text-slate-700">
+        Simulated Enterprise Prototype | Built by Devesh Gupta (0251mMBA289) for DBS-PC-ET-701-T | Orane Recruitment Evaluation
+      </div>
+      <div>
+        Submitted to: <span class="font-semibold text-slate-700">Prof. Sameeek Ghosh</span> • Reference: Salesforce Sales Cloud
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL 1: NEW B2B LEAD FORM ==================== -->
+  <div id="newLeadModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-sfBorder max-w-xl w-full shadow-2xl overflow-hidden animate-fadeIn">
+      <div class="bg-sfNavy text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center gap-2"><i class="fa-solid fa-user-plus"></i> New B2B Lead Capture</h3>
+        <button onclick="closeModal('newLeadModal')" class="text-white/80 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form id="newLeadForm" onsubmit="handleCreateLead(event)" class="p-5 space-y-4 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Lead Full Name *</label>
+            <input name="name" required placeholder="e.g.,Vikramaditya Joshi" class="w-full px-3 py-2 rounded-lg border border-sfBorder focus:outline-none focus:border-sfBlue" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Company / Organization *</label>
+            <input name="company" required placeholder="e.g., Godrej Consumer Products" class="w-full px-3 py-2 rounded-lg border border-sfBorder focus:outline-none focus:border-sfBlue" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Designation / Role *</label>
+            <input name="role" required placeholder="e.g., VP – Digital Transformation" class="w-full px-3 py-2 rounded-lg border border-sfBorder focus:outline-none focus:border-sfBlue" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Work Email *</label>
+            <input name="email" type="email" required placeholder="v.joshi@godrejcp.com" class="w-full px-3 py-2 rounded-lg border border-sfBorder focus:outline-none focus:border-sfBlue" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Phone Number</label>
+            <input name="phone" placeholder="+91 98201 44310" class="w-full px-3 py-2 rounded-lg border border-sfBorder focus:outline-none focus:border-sfBlue" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Industry Vertical *</label>
+            <select name="industry" class="w-full px-3 py-2 rounded-lg border border-sfBorder bg-white focus:outline-none focus:border-sfBlue">
+              <option value="BFSI">BFSI</option>
+              <option value="Manufacturing & FMCG">Manufacturing & FMCG</option>
+              <option value="Retail">Retail</option>
+              <option value="IT & SaaS">IT & SaaS</option>
+              <option value="Healthcare & Pharma">Healthcare & Pharma</option>
+              <option value="Supply Chain & Logistics">Supply Chain & Logistics</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Lead Source *</label>
+            <select name="source" class="w-full px-3 py-2 rounded-lg border border-sfBorder bg-white focus:outline-none focus:border-sfBlue">
+              <option value="Partner Referral">Partner Referral</option>
+              <option value="Website Inquiry">Website Inquiry</option>
+              <option value="LinkedIn Enterprise">LinkedIn Enterprise</option>
+              <option value="Industry Summit">Industry Summit</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Estimated Budget (₹ INR) *</label>
+            <input name="budget" type="number" min="100000" step="50000" required value="1800000" class="w-full px-3 py-2 rounded-lg border border-sfBorder focus:outline-none focus:border-sfBlue" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">BANT Rating</label>
+            <select name="rating" class="w-full px-3 py-2 rounded-lg border border-sfBorder bg-white focus:outline-none focus:border-sfBlue">
+              <option value="Hot">🔥 Hot (BANT Verified)</option>
+              <option value="Warm">☀️ Warm</option>
+              <option value="Cold">❄️ Cold</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Initial Status</label>
+            <select name="status" class="w-full px-3 py-2 rounded-lg border border-sfBorder bg-white focus:outline-none focus:border-sfBlue">
+              <option value="Qualified">Qualified (Ready to Convert)</option>
+              <option value="Working">Working</option>
+              <option value="New">New</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Discovery & Qualification Notes</label>
+          <textarea name="notes" rows="2" placeholder="Requirement summary..." class="w-full px-3 py-2 rounded-lg border border-sfBorder focus:outline-none focus:border-sfBlue"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-sfBorder">
+          <button type="button" onclick="closeModal('newLeadModal')" class="px-4 py-2 rounded-lg border border-sfBorder text-slate-700 font-semibold hover:bg-slate-50 cursor-pointer">Cancel</button>
+          <button type="submit" name="actionType" value="save" class="px-4 py-2 rounded-lg bg-sfBlue hover:bg-sfBlueHover text-white font-semibold shadow-sm cursor-pointer">Save Lead</button>
+          <button type="submit" name="actionType" value="saveAndConvert" class="px-4 py-2 rounded-lg bg-sfSuccess hover:bg-emerald-700 text-white font-semibold shadow-sm flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-bolt"></i> Save & Convert
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: NEW OPPORTUNITY FORM ==================== -->
+  <div id="newOppModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-sfBorder max-w-lg w-full shadow-2xl overflow-hidden">
+      <div class="bg-sfNavy text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center gap-2"><i class="fa-solid fa-crown"></i> Create Enterprise Opportunity</h3>
+        <button onclick="closeModal('newOppModal')" class="text-white/80 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="handleCreateOpportunity(event)" class="p-5 space-y-4 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Opportunity Deal Name *</label>
+          <input name="name" required placeholder="e.g., Enterprise Sales Cloud + SAP Connector" class="w-full px-3 py-2 rounded-lg border border-sfBorder focus:outline-none focus:border-sfBlue" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Linked Enterprise Account *</label>
+          <select id="newOppAccountSelect" name="accountId" required class="w-full px-3 py-2 rounded-lg border border-sfBorder bg-white focus:outline-none focus:border-sfBlue"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Gross Deal Amount (₹) *</label>
+            <input name="amount" type="number" min="100000" step="50000" required value="2000000" class="w-full px-3 py-2 rounded-lg border border-sfBorder focus:outline-none focus:border-sfBlue" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Initial Pipeline Stage</label>
+            <select name="stage" class="w-full px-3 py-2 rounded-lg border border-sfBorder bg-white focus:outline-none focus:border-sfBlue">
+              <option value="Qualification">Qualification (20%)</option>
+              <option value="Needs Analysis">Needs Analysis (40%)</option>
+              <option value="Proposal/Quote">Proposal/Quote (60%)</option>
+              <option value="Negotiation">Negotiation (80%)</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-sfBorder">
+          <button type="button" onclick="closeModal('newOppModal')" class="px-4 py-2 rounded-lg border border-sfBorder text-slate-700 font-semibold cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-sfBlue hover:bg-sfBlueHover text-white font-semibold cursor-pointer">Create Deal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: ACCOUNT 360° VIEW ==================== -->
+  <div id="account360Modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-sfBorder max-w-3xl w-full shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="bg-sfNavy text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <span id="acc360Badge" class="text-[11px] font-bold uppercase tracking-wider text-sky-300">ACC-021 • Enterprise Tier</span>
+          <h3 id="acc360Title" class="font-bold text-lg">Account 360° Relationship Profile</h3>
+        </div>
+        <button onclick="closeModal('account360Modal')" class="text-white/80 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <div id="account360Body" class="p-5 overflow-y-auto space-y-5 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: CLOSED LOST MANDATORY REASON GUARDRAIL ==================== -->
+  <div id="closedLostModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-sfBorder max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="bg-sfDanger text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center gap-2"><i class="fa-solid fa-shield-halved"></i> Mandatory Win/Loss Governance</h3>
+        <button onclick="closeModal('closedLostModal')" class="text-white/80 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-5 space-y-4 text-sm">
+        <p class="text-slate-600">To maintain pipeline governance, you must log a structured <b>Loss Reason</b> before marking <span id="lostOppLabel" class="font-bold text-slate-900"></span> as <b>Closed Lost (0%)</b>.</p>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Select Loss Reason *</label>
+          <select id="lossReasonSelect" class="w-full px-3 py-2 rounded-lg border border-sfBorder bg-white focus:outline-none focus:border-sfDanger">
+            <option value="Price / Budget Constraints">Price / Budget Constraints</option>
+            <option value="Competitor Selected">Competitor Selected</option>
+            <option value="Project Timeline Delayed">Project Timeline Delayed</option>
+            <option value="ERP Integration Scope Change">ERP Integration Scope Change</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeModal('closedLostModal')" class="px-4 py-2 rounded-lg border border-sfBorder text-slate-700 font-semibold cursor-pointer">Cancel</button>
+          <button onclick="confirmClosedLost()" class="px-4 py-2 rounded-lg bg-sfDanger hover:bg-red-700 text-white font-semibold cursor-pointer">Confirm Closed Lost</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: QUOTE REQUIRED GUARDRAIL ==================== -->
+  <div id="quoteGuardrailModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-sfBorder max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="bg-amber-600 text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation"></i> Commercial Quote Required</h3>
+        <button onclick="closeModal('quoteGuardrailModal')" class="text-white/80 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-5 space-y-4 text-sm">
+        <p class="text-slate-600">Stage Transition Guardrail: <span id="guardrailOppName" class="font-bold text-slate-900"></span> cannot be moved to <b>Closed Won (100%)</b> without an approved commercial quote.</p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeModal('quoteGuardrailModal')" class="px-4 py-2 rounded-lg border border-sfBorder text-slate-700 font-semibold cursor-pointer">Dismiss</button>
+          <button onclick="jumpToCreateQuoteFromGuardrail()" class="px-4 py-2 rounded-lg bg-sfBlue hover:bg-sfBlueHover text-white font-semibold cursor-pointer">Generate Quote Now →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 6: PRINTABLE COMMERCIAL QUOTE PREVIEW ==================== -->
+  <div id="quotePreviewModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-sfBorder max-w-3xl w-full shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="bg-sfNavy text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center gap-2"><i class="fa-solid fa-file-invoice"></i> Commercial Proposal Preview</h3>
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-print"></i> Print / Save PDF
+          </button>
+          <button onclick="closeModal('quotePreviewModal')" class="text-white/80 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+      </div>
+      <div id="printable-quote-area" class="p-6 overflow-y-auto space-y-5 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 7: PUBLISH & TEST CASES GUIDE ==================== -->
+  <div id="publishModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-sfBorder max-w-3xl w-full shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="bg-sfNavy text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Individual Assignment 2 • Submission & Hosting</span>
+          <h3 class="font-bold text-lg">How to Publish Your Prototype Link & Execute Test Cases</h3>
+        </div>
+        <button onclick="closeModal('publishModal')" class="text-white/80 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-5 text-sm">
+        <!-- Publishing Instructions -->
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-2">
+          <h4 class="font-bold text-emerald-950 flex items-center gap-2"><i class="fa-solid fa-globe text-emerald-600"></i> 3 Ways to Get an Accessible Published Link for Question 5(e)</h4>
+          <ol class="list-decimal list-inside space-y-1.5 text-xs text-emerald-900">
+            <li><b>Option A — Google AI Studio Share / Deploy:</b> In Google AI Studio Build mode, click the top-right <b>Share / Deploy App</b> button to generate your live public <code class="bg-white px-1.5 py-0.5 rounded border">aistudio.google.com</code> link.</li>
+            <li><b>Option B — Instant Zero-Login Drag & Drop (Netlify Drop / Tiiny.host):</b> Download this single <code class="bg-white px-1.5 py-0.5 rounded border">index.html</code> file and drag-and-drop it onto <b>app.netlify.com/drop</b> to get an instant permanent HTTPS link in 10 seconds.</li>
+            <li><b>Option C — GitHub Pages:</b> Upload <code class="bg-white px-1.5 py-0.5 rounded border">index.html</code> to a public GitHub repository and enable <i>Settings → Pages</i>.</li>
+          </ol>
+        </div>
+
+        <!-- Interactive Test Case Runner Table -->
+        <div>
+          <h4 class="font-bold text-slate-900 mb-2 flex items-center gap-2"><i class="fa-solid fa-vial-circle-check text-sfBlue"></i> Interactive Verification of Test Cases (TC-01 to TC-03)</h4>
+          <div class="border border-sfBorder rounded-xl overflow-hidden">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 border-b border-sfBorder text-slate-600 uppercase">
+                <tr>
+                  <th class="py-2.5 px-3">Test Case</th>
+                  <th class="py-2.5 px-3">Scenario & Expected Output</th>
+                  <th class="py-2.5 px-3 text-right">Quick Run</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-sfBorder">
+                <tr>
+                  <td class="py-3 px-3 font-bold text-sfNavy">TC-01<br><span class="font-normal text-slate-500">Lead Conversion</span></td>
+                  <td class="py-3 px-3">Convert <b>LD-2026-021 (Bharat Agro & Foods Ltd, ₹24L)</b> → Spawns ACC-021, CON-021, OPP-2026-021 (20% = ₹4.8L) and locks Lead against duplicates.</td>
+                  <td class="py-3 px-3 text-right">
+                    <button onclick="closeModal('publishModal'); quickJumpBenchmark();" class="px-2.5 py-1.5 rounded-lg bg-sfBlue text-white font-semibold hover:bg-sfBlueHover cursor-pointer">Test TC-01</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3 font-bold text-sfNavy">TC-02<br><span class="font-normal text-slate-500">Quote CPQ Math</span></td>
+                  <td class="py-3 px-3">Open <b>QT-2026-021</b> → Verify Gross ₹24,00,000, Discount -₹1,68,000, 18% GST +₹4,01,760 = Net Payable <b>₹26,33,760</b>.</td>
+                  <td class="py-3 px-3 text-right">
+                    <button onclick="closeModal('publishModal'); switchTab('quotes'); loadQuoteForOpportunity('OPP-2026-021');" class="px-2.5 py-1.5 rounded-lg bg-sfBlue text-white font-semibold hover:bg-sfBlueHover cursor-pointer">Test TC-02</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3 font-bold text-sfNavy">TC-03<br><span class="font-normal text-slate-500">Dynamic Reports</span></td>
+                  <td class="py-3 px-3">Verify live KPI cards, Stage Forecast bars, and Industry Win-Rate bars update instantaneously when deals close.</td>
+                  <td class="py-3 px-3 text-right">
+                    <button onclick="closeModal('publishModal'); switchTab('reports');" class="px-2.5 py-1.5 rounded-lg bg-sfBlue text-white font-semibold hover:bg-sfBlueHover cursor-pointer">Test TC-03</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 8: CONFIRM RESET DEMO DATA ==================== -->
+  <div id="resetModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-sfBorder max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="bg-sfNavy text-white px-5 py-3.5 flex items-center justify-between">
+        <h3 class="font-bold text-base">Reset Synthetic Dataset?</h3>
+        <button onclick="closeModal('resetModal')" class="text-white/80 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-5 space-y-4 text-sm">
+        <p class="text-slate-600">This will restore all <b>24 pre-loaded synthetic Indian B2B records</b> (including benchmark Lead <b>LD-2026-021</b> in Qualified state) and 15 itemized commercial quotes.</p>
+        <div class="flex justify-end gap-2">
+          <button onclick="closeModal('resetModal')" class="px-4 py-2 rounded-lg border border-sfBorder text-slate-700 font-semibold cursor-pointer">Cancel</button>
+          <button onclick="resetDemoData()" class="px-4 py-2 rounded-lg bg-sfBlue hover:bg-sfBlueHover text-white font-semibold cursor-pointer">Restore Default Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC & SYNTHETIC DATA ENGINE ==================== -->
+  <script>
+    const STORAGE_KEY = 'orane_salescloud_ai_v2_devesh';
+
+    const STAGE_CONFIG = [
+      { name: 'Qualification', prob: 20, color: 'bg-sky-600', badge: 'bg-sky-50 text-sky-700 border-sky-200' },
+      { name: 'Needs Analysis', prob: 40, color: 'bg-indigo-600', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
+      { name: 'Proposal/Quote', prob: 60, color: 'bg-amber-600', badge: 'bg-amber-50 text-amber-800 border-amber-200' },
+      { name: 'Negotiation', prob: 80, color: 'bg-purple-600', badge: 'bg-purple-50 text-purple-700 border-purple-200' },
+      { name: 'Closed Won', prob: 100, color: 'bg-sfSuccess', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+      { name: 'Closed Lost', prob: 0, color: 'bg-sfDanger', badge: 'bg-red-50 text-red-700 border-red-200' }
+    ];
+
+    const SKU_CATALOG = [
+      { sku: 'Salesforce Sales Cloud Enterprise CRM (Annual)', price: 24000 },
+      { sku: 'Orane SAP S/4HANA – Salesforce Bi-Directional Connector', price: 820000 },
+      { sku: 'Implementation, Data Migration & UAT Support Package', price: 500000 },
+      { sku: 'Einstein AI Revenue Forecasting & Analytics Add-On', price: 360000 }
+    ];
+
+    // Indian Currency Formatter (e.g. ₹ 24,00,000)
+    function formatINR(num) {
+      const val = Math.round(Number(num) || 0);
+      return '₹ ' + val.toLocaleString('en-IN');
+    }
+
+    function formatCompactINR(num) {
+      const val = Number(num) || 0;
+      if (val >= 10000000) return '₹ ' + (val / 10000000).toFixed(2) + ' Cr';
+      if (val >= 100000) return '₹ ' + (val / 100000).toFixed(2) + ' L';
+      return formatINR(val);
+    }
+
+    function getStageProb(stageName) {
+      const found = STAGE_CONFIG.find(s => s.name === stageName);
+      return found ? found.prob : 20;
+    }
+
+    // ==================== INITIAL 24+ SYNTHETIC B2B RECORDS ====================
+    function buildInitialSeedState() {
+      const companies = [
+        { id: 'ACC-001', name: 'HDFC Digital Financial Services', industry: 'BFSI', contact: 'Rajeshwari Menon', role: 'SVP – Retail Banking', email: 'r.menon@hdfcdigital.in', tier: 'Strategic', source: 'Partner Referral', amount: 2600000, stage: 'Closed Won' },
+        { id: 'ACC-002', name: 'ICICI Lombard Tech Ops', industry: 'BFSI', contact: 'Anirudh Deshpande', role: 'VP – Claims IT', email: 'a.deshpande@icicilombard.in', tier: 'Strategic', source: 'Website Inquiry', amount: 2200000, stage: 'Closed Won' },
+        { id: 'ACC-003', name: 'Horizon Express Logistics', industry: 'Supply Chain & Logistics', contact: 'Karan Verma', role: 'GM – ERP Systems', email: 'k.verma@horizonexpress.in', tier: 'Growth', source: 'LinkedIn Enterprise', amount: 1100000, stage: 'Negotiation' },
+        { id: 'ACC-004', name: 'Kotak Wealth Advisory Ltd', industry: 'BFSI', contact: 'Meera Krishnan', role: 'Director – CRM', email: 'm.krishnan@kotakwealth.in', tier: 'Strategic', source: 'Partner Referral', amount: 1950000, stage: 'Closed Won' },
+        { id: 'ACC-005', name: 'Bajaj Finserv Lending Solutions', industry: 'BFSI', contact: 'Sandeep Kulkarni', role: 'Head – Sales Ops', email: 's.kulkarni@bajajfin.in', tier: 'Enterprise', source: 'Industry Summit', amount: 2050000, stage: 'Closed Won' },
+        { id: 'ACC-006', name: 'Nova Cloud Technologies', industry: 'IT & SaaS', contact: 'Sneha Iyer', role: 'VP – Enterprise Sales', email: 'sneha.iyer@novacloud.io', tier: 'Strategic', source: 'Website Inquiry', amount: 2400000, stage: 'Closed Won' },
+        { id: 'ACC-007', name: 'Zensar Digital Platforms', industry: 'IT & SaaS', contact: 'Pranav Gokhale', role: 'Associate VP', email: 'p.gokhale@zensardigital.com', tier: 'Enterprise', source: 'LinkedIn Enterprise', amount: 1450000, stage: 'Proposal/Quote' },
+        { id: 'ACC-008', name: 'Persistent Cloud Systems', industry: 'IT & SaaS', contact: 'Divya Subramanian', role: 'Director – RevOps', email: 'divya.s@persistentcloud.in', tier: 'Strategic', source: 'Partner Referral', amount: 2200000, stage: 'Closed Won' },
+        { id: 'ACC-009', name: 'Zenith Life Sciences Ltd', industry: 'Healthcare & Pharma', contact: 'Ananya Sharma', role: 'Director – Operations', email: 'a.sharma@zenithlifesci.com', tier: 'Growth', source: 'Industry Summit', amount: 1500000, stage: 'Needs Analysis' },
+        { id: 'ACC-010', name: 'Sun Pharma Global Supply', industry: 'Healthcare & Pharma', contact: 'Dr. Arvind Patel', role: 'CIO', email: 'arvind.patel@sunpharma.in', tier: 'Strategic', source: 'Partner Referral', amount: 2800000, stage: 'Negotiation' },
+        { id: 'ACC-011', name: 'Apollo Diagnostics Network', industry: 'Healthcare & Pharma', contact: 'Nandini Rao', role: 'VP – Commercial', email: 'n.rao@apollodiag.in', tier: 'Enterprise', source: 'Website Inquiry', amount: 1350000, stage: 'Qualification' },
+        { id: 'ACC-012', name: 'Kaveri Auto Components', industry: 'Manufacturing & FMCG', contact: 'Vikram Malhotra', role: 'Chief Information Officer', email: 'v.malhotra@kaveriauto.in', tier: 'Strategic', source: 'Partner Referral', amount: 2600000, stage: 'Closed Won' },
+        { id: 'ACC-013', name: 'Britannia Supply & Foods', industry: 'Manufacturing & FMCG', contact: 'Ritu Chatterjee', role: 'Head – SFA Analytics', email: 'r.chatterjee@britanniafoods.in', tier: 'Enterprise', source: 'Partner Referral', amount: 1650000, stage: 'Proposal/Quote' },
+        { id: 'ACC-014', name: 'Dabur Consumer Distribution', industry: 'Manufacturing & FMCG', contact: 'Manish Agarwal', role: 'GM – IT & SAP', email: 'm.agarwal@daburdist.in', tier: 'Strategic', source: 'Industry Summit', amount: 2600000, stage: 'Closed Won' },
+        { id: 'ACC-015', name: 'Apex Retail India Pvt Ltd', industry: 'Retail', contact: 'Rohan Deshmukh', role: 'Head – Enterprise IT', email: 'r.deshmukh@apexretail.in', tier: 'Enterprise', source: 'Partner Referral', amount: 1850000, stage: 'Proposal/Quote' },
+        { id: 'ACC-016', name: 'Reliance Trends OmniChannel', industry: 'Retail', contact: 'Pooja Parekh', role: 'VP – Retail Analytics', email: 'pooja.p@trendsretail.in', tier: 'Strategic', source: 'Partner Referral', amount: 3100000, stage: 'Closed Won' },
+        { id: 'ACC-017', name: 'Shoppers Mart Enterprises', industry: 'Retail', contact: 'Harish Nambiar', role: 'Director – Digital', email: 'h.nambiar@shoppersmart.in', tier: 'Enterprise', source: 'Website Inquiry', amount: 1750000, stage: 'Negotiation' },
+        { id: 'ACC-018', name: 'Vanguard BFSI Corp', industry: 'BFSI', contact: 'Priya Nair', role: 'SVP – Digital Banking', email: 'priya.nair@vanguardbfsi.in', tier: 'Strategic', source: 'Partner Referral', amount: 3200000, stage: 'Negotiation' },
+        { id: 'ACC-019', name: 'BlueDart Cargo Systems', industry: 'Supply Chain & Logistics', contact: 'Tushar Joshi', role: 'VP – Fleet & CRM', email: 't.joshi@bluedartcargo.in', tier: 'Enterprise', source: 'LinkedIn Enterprise', amount: 1400000, stage: 'Needs Analysis' },
+        { id: 'ACC-020', name: 'Mahindra Logistics Hub', industry: 'Supply Chain & Logistics', contact: 'Gaurav Saxena', role: 'Head – Enterprise Apps', email: 'g.saxena@mahindralog.in', tier: 'Strategic', source: 'Industry Summit', amount: 1900000, stage: 'Proposal/Quote' },
+        { id: 'ACC-022', name: 'Metro Cash & Carry India', industry: 'Retail', contact: 'Shweta Bansal', role: 'Director – B2B Sales', email: 's.bansal@metrob2b.in', tier: 'Enterprise', source: 'Website Inquiry', amount: 3300000, stage: 'Closed Won' },
+        { id: 'ACC-023', name: 'Titan Engineering & Precision', industry: 'Manufacturing & FMCG', contact: 'Deepak Hegde', role: 'VP – Manufacturing IT', email: 'd.hegde@titaneng.in', tier: 'Enterprise', source: 'LinkedIn Enterprise', amount: 1250000, stage: 'Qualification' },
+        { id: 'ACC-024', name: 'InfoEdge Enterprise Cloud', industry: 'IT & SaaS', contact: 'Nikhil Verma', role: 'VP – Business Ops', email: 'n.verma@infoedgecloud.in', tier: 'Growth', source: 'Website Inquiry', amount: 950000, stage: 'Closed Lost', lossReason: 'Project Timeline Delayed' }
+      ];
+
+      const accounts = companies.map(c => ({
+        id: c.id,
+        name: c.name,
+        industry: c.industry,
+        tier: c.tier,
+        primaryContactId: 'CON-' + c.id.split('-')[1]
+      }));
+
+      const contacts = companies.map(c => ({
+        id: 'CON-' + c.id.split('-')[1],
+        accountId: c.id,
+        name: c.contact,
+        role: c.role,
+        email: c.email,
+        phone: '+91 98' + Math.floor(10000000 + Math.random() * 89999999)
+      }));
+
+      const opportunities = companies.map(c => {
+        const num = c.id.split('-')[1];
+        return {
+          id: 'OPP-2026-' + num,
+          name: c.name.split(' ')[0] + ' Sales Cloud & SAP Analytics Suite',
+          accountId: c.id,
+          contactId: 'CON-' + num,
+          industry: c.industry,
+          source: c.source,
+          stage: c.stage,
+          amount: c.amount,
+          lossReason: c.lossReason || '',
+          closeDate: '2026-12-28'
+        };
+      });
+
+      // Converted leads for existing 23 accounts + Benchmark Lead LD-2026-021 (Qualified & Ready for TC-01!) + 2 extra leads = 26 leads total
+      const leads = companies.map(c => {
+        const num = c.id.split('-')[1];
+        return {
+          id: 'LD-2026-' + num,
+          name: c.contact,
+          company: c.name,
+          role: c.role,
+          email: c.email,
+          phone: '+91 98204 55' + num,
+          industry: c.industry,
+          source: c.source,
+          budget: c.amount,
+          rating: 'Hot',
+          status: 'Converted',
+          isConverted: true,
+          convertedAccountId: c.id,
+          convertedOppId: 'OPP-2026-' + num,
+          notes: 'Converted into relational Account, Contact, and Opportunity.'
+        };
+      });
+
+      // Insert Benchmark Lead LD-2026-021 at the top so user can run TC-01 immediately!
+      leads.unshift({
+        id: 'LD-2026-021',
+        name: 'Siddharth Kulkarni',
+        company: 'Bharat Agro & Foods Ltd',
+        role: 'VP – Supply Chain & IT',
+        email: 's.kulkarni@bharatagro.in',
+        phone: '+91 98204 55121',
+        industry: 'Manufacturing & FMCG',
+        source: 'Partner Referral',
+        budget: 2400000,
+        rating: 'Hot',
+        status: 'Qualified',
+        isConverted: false,
+        convertedAccountId: null,
+        convertedOppId: null,
+        notes: 'Client requires Sales Cloud + SAP S/4HANA analytics connector for 45 regional distributors. Budget approved for Q3 deployment; ready for Opportunity creation.'
+      });
+
+      // Add 2 additional active leads (Warm & New)
+      leads.push(
+        {
+          id: 'LD-2026-025',
+          name: 'Kavita Krishnamurthy',
+          company: 'TVS Mobility Solutions',
+          role: 'Head – Dealer CRM',
+          email: 'k.murthy@tvsmobility.in',
+          phone: '+91 98401 22319',
+          industry: 'Manufacturing & FMCG',
+          source: 'Industry Summit',
+          budget: 1850000,
+          rating: 'Warm',
+          status: 'Working',
+          isConverted: false,
+          convertedAccountId: null,
+          convertedOppId: null,
+          notes: 'Evaluating Salesforce Sales Cloud for 120 dealership touchpoints.'
+        },
+        {
+          id: 'LD-2026-026',
+          name: 'Rohan Malhotra',
+          company: 'Federal FinTech Bank',
+          role: 'AVP – Corporate Banking',
+          email: 'r.malhotra@federalfintech.in',
+          phone: '+91 98112 77890',
+          industry: 'BFSI',
+          source: 'Website Inquiry',
+          budget: 2100000,
+          rating: 'Hot',
+          status: 'Qualified',
+          isConverted: false,
+          convertedAccountId: null,
+          convertedOppId: null,
+          notes: 'Inbound enterprise inquiry for B2B relationship manager pipeline tracking.'
+        }
+      );
+
+      // Pre-populate 15 Itemized Quotes for Won & Late-Stage Deals
+      const quotes = [];
+      const quotableOpps = opportunities.filter(o => ['Closed Won', 'Negotiation', 'Proposal/Quote'].includes(o.stage)).slice(0, 15);
+      quotableOpps.forEach((opp, idx) => {
+        const num = opp.id.split('-')[2];
+        quotes.push({
+          id: 'QT-2026-' + num,
+          oppId: opp.id,
+          accountId: opp.accountId,
+          createdDate: '2026-12-02',
+          lines: [
+            { sku: 'Salesforce Sales Cloud Enterprise CRM (Annual)', qty: 40, unitPrice: 24000, discountPct: 10 },
+            { sku: 'Orane SAP S/4HANA – Salesforce Bi-Directional Connector', qty: 1, unitPrice: 820000, discountPct: 5 },
+            { sku: 'Implementation, Data Migration & UAT Support Package', qty: 1, unitPrice: 500000, discountPct: 0 }
+          ]
+        });
+      });
+
+      const logs = [
+        { time: 'Just now', text: 'Loaded 24 synthetic B2B enterprise accounts, 26 leads, and 15 quotes.', type: 'info' },
+        { time: '2 mins ago', text: 'Benchmark Lead LD-2026-021 (Bharat Agro & Foods Ltd) qualified as HOT (₹ 24,00,000).', type: 'success' },
+        { time: '10 mins ago', text: 'Opportunity OPP-2026-016 (Reliance Trends OmniChannel) marked Closed Won (₹ 31,00,000).', type: 'success' }
+      ];
+
+      return { leads, accounts, contacts, opportunities, quotes, logs, selectedPathOppId: 'OPP-2026-015', selectedQuoteOppId: 'OPP-2026-015' };
+    }
+
+    let appState = null;
+    let pendingClosedLostOppId = null;
+    let pendingGuardrailOppId = null;
+    let newlyAddedLeadId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.leads) && Array.isArray(parsed.accounts)) {
+            appState = parsed;
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn('Resetting corrupted state:', err);
+      }
+      appState = buildInitialSeedState();
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.warn('Unable to persist to localStorage:', err);
+      }
+    }
+
+    function resetDemoData() {
+      appState = buildInitialSeedState();
+      newlyAddedLeadId = null;
+      activeQuoteDraft = null;
+      saveState();
+      closeModal('resetModal');
+      renderAll();
+      showToast('Demo reset to 24 pre-loaded synthetic B2B records (LD-2026-021 ready).', 'info');
+    }
+
+    function addLog(text, type = 'info') {
+      if (!appState) return;
+      appState.logs.unshift({
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        text,
+        type
+      });
+      if (appState.logs.length > 25) appState.logs.pop();
+    }
+
+    // ==================== NAVIGATION, MODALS & TOASTS ====================
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.add('hidden');
+      });
+      const targetPanel = document.getElementById('tab-' + tabName);
+      if (targetPanel) targetPanel.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.add('border-sky-400', 'bg-white/10', 'text-white');
+          btn.classList.remove('border-transparent', 'text-slate-200');
+        } else {
+          btn.classList.remove('border-sky-400', 'bg-white/10', 'text-white');
+          btn.classList.add('border-transparent', 'text-slate-200');
+        }
+      });
+
+      if (tabName === 'reports') renderReports();
+      if (tabName === 'quotes') renderQuotesTab();
+      if (tabName === 'opportunities') renderOpportunities();
+    }
+
+    function openModal(modalId) {
+      if (modalId === 'newOppModal') {
+        const sel = document.getElementById('newOppAccountSelect');
+        if (sel && appState) {
+          sel.innerHTML = appState.accounts.map(a => `<option value="${a.id}">${a.id} — ${a.name}</option>`).join('');
+        }
+      }
+      const el = document.getElementById(modalId);
+      if (el) {
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+    }
+
+    function closeModal(modalId) {
+      const el = document.getElementById(modalId);
+      if (el) {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const colors = {
+        success: 'bg-emerald-900 border-emerald-500 text-white',
+        info: 'bg-sfNavy border-sky-400 text-white',
+        warning: 'bg-amber-900 border-amber-400 text-white',
+        danger: 'bg-red-900 border-red-400 text-white'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-400',
+        info: 'fa-circle-info text-sky-400',
+        warning: 'fa-triangle-exclamation text-amber-400',
+        danger: 'fa-circle-xmark text-red-400'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto border-l-4 rounded-xl px-4 py-3 shadow-xl text-xs font-medium flex items-start gap-2.5 transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `
+        <i class="fa-solid ${icons[type] || icons.info} mt-0.5 text-sm"></i>
+        <div class="flex-1 leading-relaxed">${message}</div>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 4200);
+    }
+
+    function handleGlobalSearch(query) {
+      const q = (query || '').trim();
+      if (!q) return;
+      switchTab('leads');
+      const leadInput = document.getElementById('leadSearchInput');
+      if (leadInput) {
+        leadInput.value = q;
+        renderLeads();
+      }
+    }
+
+    function quickJumpBenchmark() {
+      switchTab('leads');
+      const searchEl = document.getElementById('leadSearchInput');
+      const statusEl = document.getElementById('leadStatusFilter');
+      const ratingEl = document.getElementById('leadRatingFilter');
+      if (searchEl) searchEl.value = 'LD-2026-021';
+      if (statusEl) statusEl.value = 'ALL';
+      if (ratingEl) ratingEl.value = 'ALL';
+      renderLeads();
+      showToast('Filtered to Benchmark Lead LD-2026-021 (Bharat Agro & Foods Ltd). Click "Convert Lead" to execute TC-01!', 'info');
+    }
+
+    // ==================== KPI & NAVIGATION BADGE UPDATER ====================
+    function updateKPIs() {
+      if (!appState) return;
+      const opps = appState.opportunities;
+      const activeOpps = opps.filter(o => o.stage !== 'Closed Lost');
+      const grossPipeline = activeOpps.reduce((sum, o) => sum + Number(o.amount || 0), 0);
+      const weightedForecast = activeOpps.reduce((sum, o) => sum + (Number(o.amount || 0) * getStageProb(o.stage) / 100), 0);
+      const wonOpps = opps.filter(o => o.stage === 'Closed Won');
+      const winRate = opps.length > 0 ? ((wonOpps.length / opps.length) * 100).toFixed(1) : '0.0';
+      const avgDeal = activeOpps.length > 0 ? grossPipeline / activeOpps.length : 0;
+
+      document.getElementById('kpiGrossPipeline').textContent = formatCompactINR(grossPipeline);
+      document.getElementById('kpiGrossSub').textContent = `${activeOpps.length} Active Enterprise Deals`;
+      document.getElementById('kpiWeightedForecast').textContent = formatCompactINR(weightedForecast);
+      document.getElementById('kpiWeightedSub').textContent = `Probability-Adjusted Revenue`;
+      document.getElementById('kpiWinRate').textContent = `${winRate}%`;
+      document.getElementById('kpiWinSub').textContent = `${wonOpps.length} Closed Won / ${opps.length} Total Deals`;
+      document.getElementById('kpiAvgDeal').textContent = formatCompactINR(avgDeal);
+
+      document.getElementById('navLeadBadge').textContent = appState.leads.length;
+      document.getElementById('navAccBadge').textContent = appState.accounts.length;
+      document.getElementById('navOppBadge').textContent = appState.opportunities.length;
+      document.getElementById('navQuoteBadge').textContent = appState.quotes.length;
+    }
+
+    // ==================== MODULE 1: LEADS & IDEMPOTENT CONVERSION ====================
+    function handleCreateLead(e) {
+      e.preventDefault();
+      const form = e.target;
+      const fd = new FormData(form);
+      const submitter = e.submitter;
+      const shouldConvert = submitter && submitter.value === 'saveAndConvert';
+
+      const existingNums = appState.leads.map(l => parseInt((l.id.split('-')[2] || '0'), 10) || 0);
+      const maxNum = existingNums.length > 0 ? Math.max(...existingNums) : 26;
+      const nextNum = String(maxNum + 1).padStart(3, '0');
+
+      const newLead = {
+        id: 'LD-2026-' + nextNum,
+        name: (fd.get('name') || '').trim(),
+        company: (fd.get('company') || '').trim(),
+        role: (fd.get('role') || '').trim(),
+        email: (fd.get('email') || '').trim(),
+        phone: (fd.get('phone') || '').trim() || '+91 98200 11000',
+        industry: fd.get('industry') || 'BFSI',
+        source: fd.get('source') || 'Partner Referral',
+        budget: Number(fd.get('budget')) || 1000000,
+        rating: fd.get('rating') || 'Hot',
+        status: fd.get('status') || 'Qualified',
+        isConverted: false,
+        convertedAccountId: null,
+        convertedOppId: null,
+        notes: (fd.get('notes') || '').trim()
+      };
+
+      appState.leads.unshift(newLead);
+      newlyAddedLeadId = newLead.id;
+      addLog(`Created new B2B Lead ${newLead.id} (${newLead.company}, ${formatINR(newLead.budget)}).`, 'info');
+
+      const searchEl = document.getElementById('leadSearchInput');
+      const statusEl = document.getElementById('leadStatusFilter');
+      const ratingEl = document.getElementById('leadRatingFilter');
+      const globalSearchEl = document.getElementById('globalSearchInput');
+      if (searchEl) searchEl.value = '';
+      if (statusEl) statusEl.value = 'ALL';
+      if (ratingEl) ratingEl.value = 'ALL';
+      if (globalSearchEl) globalSearchEl.value = '';
+
+      saveState();
+      form.reset();
+      closeModal('newLeadModal');
+
+      if (shouldConvert) {
+        convertLead(newLead.id);
+        switchTab('leads');
+        return;
+      }
+
+      switchTab('leads');
+      renderAll();
+      showToast(`New Lead ${newLead.id} (${newLead.company}) added to top of Leads directory! Total Leads: ${appState.leads.length}.`, 'success');
+    }
+
+    function convertLead(leadId) {
+      const lead = appState.leads.find(l => l.id === leadId);
+      if (!lead) return;
+      if (lead.isConverted) {
+        showToast(`Idempotent Guard: ${lead.id} is already converted (${lead.convertedAccountId}).`, 'warning');
+        return;
+      }
+
+      const suffix = lead.id.split('-')[2] || String(appState.accounts.length + 1).padStart(3, '0');
+      const accId = 'ACC-' + suffix;
+      const conId = 'CON-' + suffix;
+      const oppId = 'OPP-2026-' + suffix;
+
+      appState.accounts.unshift({
+        id: accId,
+        name: lead.company,
+        industry: lead.industry,
+        tier: lead.budget >= 2000000 ? 'Enterprise' : 'Growth',
+        primaryContactId: conId
+      });
+
+      appState.contacts.unshift({
+        id: conId,
+        accountId: accId,
+        name: lead.name,
+        role: lead.role,
+        email: lead.email,
+        phone: lead.phone
+      });
+
+      appState.opportunities.unshift({
+        id: oppId,
+        name: `${lead.company.split(' ')[0]} CRM-ERP Analytics Suite`,
+        accountId: accId,
+        contactId: conId,
+        industry: lead.industry,
+        source: lead.source,
+        stage: 'Qualification',
+        amount: lead.budget,
+        lossReason: '',
+        closeDate: '2026-12-30'
+      });
+
+      lead.status = 'Converted';
+      lead.isConverted = true;
+      lead.convertedAccountId = accId;
+      lead.convertedOppId = oppId;
+      appState.selectedPathOppId = oppId;
+
+      addLog(`Converted ${lead.id} (${lead.company}) → Spawned ${accId}, ${conId}, and ${oppId} (Qualification 20% = ${formatINR(lead.budget * 0.2)}).`, 'success');
+      saveState();
+      renderAll();
+      showToast(`Converted ${lead.id} into ${accId}, ${conId}, and ${oppId}! Lead locked against duplicate clicks.`, 'success');
+    }
+
+    function renderLeads() {
+      const search = (document.getElementById('leadSearchInput')?.value || '').toLowerCase();
+      const statusFilter = document.getElementById('leadStatusFilter')?.value || 'ALL';
+      const ratingFilter = document.getElementById('leadRatingFilter')?.value || 'ALL';
+      const tbody = document.getElementById('leadsTableBody');
+      if (!tbody) return;
+
+      const filtered = appState.leads.filter(l => {
+        const matchText = [l.id, l.name, l.company, l.role, l.industry, l.source].join(' ').toLowerCase().includes(search);
+        const matchStatus = statusFilter === 'ALL' || l.status === statusFilter;
+        const matchRating = ratingFilter === 'ALL' || l.rating === ratingFilter;
+        return matchText && matchStatus && matchRating;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-xs text-slate-500">No leads match your current search or filter criteria.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(l => {
+        const isBenchmark = l.id === 'LD-2026-021';
+        const isNewlyAdded = l.id === newlyAddedLeadId;
+        const ratingBadge = l.rating === 'Hot'
+          ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200">🔥 Hot</span>'
+          : l.rating === 'Warm'
+          ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">☀️ Warm</span>'
+          : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200">❄️ Cold</span>';
+
+        const statusBadge = l.isConverted
+          ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="fa-solid fa-lock mr-1"></i>Converted</span>'
+          : l.status === 'Qualified'
+          ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sfBlue border border-sky-200">Qualified</span>'
+          : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">${l.status}</span>`;
+
+        const actionBtn = l.isConverted
+          ? `<button onclick="openAccount360('${l.convertedAccountId}')" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-semibold transition cursor-pointer">
+               Converted → ${l.convertedAccountId}
+             </button>`
+          : `<button onclick="convertLead('${l.id}')" class="px-3 py-1.5 rounded-lg bg-sfBlue hover:bg-sfBlueHover text-white text-xs font-semibold shadow-xs transition cursor-pointer">
+               <i class="fa-solid fa-bolt mr-1"></i> Convert Lead
+             </button>`;
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition ${isNewlyAdded ? 'bg-emerald-50/70 ring-1 ring-inset ring-emerald-300' : isBenchmark ? 'bg-amber-50/40' : ''}">
+            <td class="py-3 px-4 font-bold text-sfBlue whitespace-nowrap">
+              <div class="flex items-center gap-1.5">
+                <span>${l.id}</span>
+                ${isNewlyAdded ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase bg-sfSuccess text-white tracking-wider">NEW</span>' : ''}
+              </div>
+              ${isBenchmark ? '<span class="block text-[10px] font-bold text-amber-700">★ Benchmark TC-01</span>' : ''}
+            </td>
+            <td class="py-3 px-4">
+              <div class="font-semibold text-slate-900">${l.name}</div>
+              <div class="text-xs text-slate-500">${l.role}</div>
+            </td>
+            <td class="py-3 px-4">
+              <div class="font-semibold text-slate-800">${l.company}</div>
+              <div class="text-xs text-slate-500">${l.industry}</div>
+            </td>
+            <td class="py-3 px-4 text-xs text-slate-600">${l.source}</td>
+            <td class="py-3 px-4">${ratingBadge}</td>
+            <td class="py-3 px-4 text-right font-bold text-slate-900 whitespace-nowrap">${formatINR(l.budget)}</td>
+            <td class="py-3 px-4">${statusBadge}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">${actionBtn}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ==================== MODULE 2: ACCOUNTS & CONTACTS DIRECTORY ====================
+    function renderAccounts() {
+      const search = (document.getElementById('accountSearchInput')?.value || '').toLowerCase();
+      const tbody = document.getElementById('accountsTableBody');
+
+      const filtered = appState.accounts.filter(acc => {
+        const contact = appState.contacts.find(c => c.id === acc.primaryContactId) || {};
+        return [acc.id, acc.name, acc.industry, acc.tier, contact.name, contact.role].join(' ').toLowerCase().includes(search);
+      });
+
+      tbody.innerHTML = filtered.map(acc => {
+        const contact = appState.contacts.find(c => c.id === acc.primaryContactId) || { name: '—', role: '' };
+        const accOpps = appState.opportunities.filter(o => o.accountId === acc.id);
+        const wonRev = accOpps.filter(o => o.stage === 'Closed Won').reduce((s, o) => s + Number(o.amount), 0);
+
+        const tierBadge = acc.tier === 'Strategic'
+          ? 'bg-sky-50 text-sfBlue border-sky-200'
+          : acc.tier === 'Enterprise'
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : 'bg-purple-50 text-purple-700 border-purple-200';
+
+        return `
+          <tr onclick="openAccount360('${acc.id}')" class="hover:bg-sky-50/40 cursor-pointer transition">
+            <td class="py-3 px-4 font-bold text-sfBlue whitespace-nowrap">${acc.id}</td>
+            <td class="py-3 px-4 font-bold text-slate-900">${acc.name}</td>
+            <td class="py-3 px-4 text-xs text-slate-600">${acc.industry}</td>
+            <td class="py-3 px-4">
+              <div class="font-medium text-slate-800">${contact.name}</div>
+              <div class="text-xs text-slate-500">${contact.role}</div>
+            </td>
+            <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold border ${tierBadge}">${acc.tier}</span></td>
+            <td class="py-3 px-4 text-center font-semibold text-slate-700">${accOpps.length} Deal(s)</td>
+            <td class="py-3 px-4 text-right font-bold text-sfSuccess whitespace-nowrap">${formatINR(wonRev)}</td>
+            <td class="py-3 px-4 text-right">
+              <button class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sfBlue hover:text-white text-xs font-semibold text-slate-700 transition">
+                360° View
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openAccount360(accId) {
+      const acc = appState.accounts.find(a => a.id === accId);
+      if (!acc) return;
+      const contacts = appState.contacts.filter(c => c.accountId === accId);
+      const opps = appState.opportunities.filter(o => o.accountId === accId);
+      const quotes = appState.quotes.filter(q => q.accountId === accId);
+
+      document.getElementById('acc360Badge').textContent = `${acc.id} • ${acc.industry} • ${acc.tier} Tier`;
+      document.getElementById('acc360Title').textContent = acc.name;
+
+      document.getElementById('account360Body').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="border border-sfBorder rounded-xl p-4 bg-slate-50">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Linked Decision-Maker Contacts (${contacts.length})</h4>
+            ${contacts.map(c => `
+              <div class="bg-white p-3 rounded-lg border border-sfBorder mb-2">
+                <div class="font-bold text-slate-900">${c.name} <span class="text-xs font-normal text-sfBlue">(${c.id})</span></div>
+                <div class="text-xs text-slate-600">${c.role}</div>
+                <div class="text-xs text-slate-500 mt-1"><i class="fa-solid fa-envelope mr-1"></i>${c.email} • ${c.phone}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="border border-sfBorder rounded-xl p-4 bg-slate-50">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Linked Commercial Quotes (${quotes.length})</h4>
+            ${quotes.length === 0 ? '<p class="text-xs text-slate-500">No quotes generated yet.</p>' : quotes.map(q => {
+              const totals = calculateQuoteTotals(q.lines);
+              return `
+                <div class="bg-white p-3 rounded-lg border border-sfBorder mb-2 flex items-center justify-between">
+                  <div>
+                    <div class="font-bold text-sfBlue">${q.id}</div>
+                    <div class="text-xs text-slate-500">Opp: ${q.oppId} • Net Payable: <b>${formatINR(totals.netPayable)}</b></div>
+                  </div>
+                  <button onclick="closeModal('account360Modal'); switchTab('quotes'); loadQuoteForOpportunity('${q.oppId}');" class="px-2.5 py-1 rounded bg-sfBlue text-white text-xs font-semibold cursor-pointer">Open</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Linked Enterprise Opportunities (${opps.length})</h4>
+          <div class="border border-sfBorder rounded-xl overflow-hidden">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 border-b border-sfBorder text-slate-600">
+                <tr>
+                  <th class="py-2 px-3">Opp ID</th>
+                  <th class="py-2 px-3">Deal Name</th>
+                  <th class="py-2 px-3">Stage</th>
+                  <th class="py-2 px-3 text-right">Gross</th>
+                  <th class="py-2 px-3 text-right">Weighted</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-sfBorder">
+                ${opps.map(o => `
+                  <tr>
+                    <td class="py-2.5 px-3 font-bold text-sfBlue">${o.id}</td>
+                    <td class="py-2.5 px-3 font-semibold">${o.name}</td>
+                    <td class="py-2.5 px-3">${o.stage} (${getStageProb(o.stage)}%)</td>
+                    <td class="py-2.5 px-3 text-right font-semibold">${formatINR(o.amount)}</td>
+                    <td class="py-2.5 px-3 text-right font-bold text-sfSuccess">${formatINR(o.amount * getStageProb(o.stage) / 100)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      openModal('account360Modal');
+    }
+
+    // ==================== MODULE 3: OPPORTUNITIES & STAGE PROBABILITY ENGINE ====================
+    let oppViewMode = 'table';
+
+    function setOppView(mode) {
+      oppViewMode = mode;
+      const tBtn = document.getElementById('btnViewTable');
+      const kBtn = document.getElementById('btnViewKanban');
+      const tView = document.getElementById('oppTableView');
+      const kView = document.getElementById('oppKanbanView');
+
+      if (mode === 'table') {
+        tBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-white text-sfNavy shadow-sm transition cursor-pointer';
+        kBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        tView.classList.remove('hidden');
+        kView.classList.add('hidden');
+      } else {
+        kBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-white text-sfNavy shadow-sm transition cursor-pointer';
+        tBtn.className = 'px-3 py-1.5 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        kView.classList.remove('hidden');
+        tView.classList.add('hidden');
+      }
+      renderOpportunities();
+    }
+
+    function handleCreateOpportunity(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const accId = fd.get('accountId');
+      const acc = appState.accounts.find(a => a.id === accId);
+      const nextNum = String(appState.opportunities.length + 1).padStart(3, '0');
+      const newOpp = {
+        id: 'OPP-2026-' + nextNum,
+        name: fd.get('name').trim(),
+        accountId: accId,
+        contactId: acc ? acc.primaryContactId : '',
+        industry: acc ? acc.industry : 'IT & SaaS',
+        source: 'Partner Referral',
+        stage: fd.get('stage'),
+        amount: Number(fd.get('amount')) || 1500000,
+        lossReason: '',
+        closeDate: '2026-12-31'
+      };
+      appState.opportunities.unshift(newOpp);
+      appState.selectedPathOppId = newOpp.id;
+      addLog(`Created Opportunity ${newOpp.id} (${newOpp.name}, ${formatINR(newOpp.amount)}).`, 'info');
+      saveState();
+      e.target.reset();
+      closeModal('newOppModal');
+      renderAll();
+      showToast(`Opportunity ${newOpp.id} added to pipeline!`, 'success');
+    }
+
+    function changeOpportunityStage(oppId, newStage) {
+      const opp = appState.opportunities.find(o => o.id === oppId);
+      if (!opp || opp.stage === newStage) return;
+
+      // GUARDRAIL 1: Closed Won requires a linked Commercial Quote
+      if (newStage === 'Closed Won') {
+        const hasQuote = appState.quotes.some(q => q.oppId === oppId);
+        if (!hasQuote) {
+          pendingGuardrailOppId = oppId;
+          document.getElementById('guardrailOppName').textContent = `${opp.id} (${opp.name})`;
+          openModal('quoteGuardrailModal');
+          renderOpportunities();
+          return;
+        }
+      }
+
+      // GUARDRAIL 2: Closed Lost requires a mandatory Loss Reason
+      if (newStage === 'Closed Lost') {
+        pendingClosedLostOppId = oppId;
+        document.getElementById('lostOppLabel').textContent = `${opp.id} (${opp.name})`;
+        openModal('closedLostModal');
+        renderOpportunities();
+        return;
+      }
+
+      opp.stage = newStage;
+      opp.lossReason = '';
+      appState.selectedPathOppId = oppId;
+      const prob = getStageProb(newStage);
+      addLog(`Updated ${opp.id} to stage "${newStage}" (${prob}% prob → Weighted ${formatINR(opp.amount * prob / 100)}).`, newStage === 'Closed Won' ? 'success' : 'info');
+      saveState();
+      renderAll();
+      showToast(`${opp.id} moved to ${newStage} (${prob}% probability). Reports updated!`, 'success');
+    }
+
+    function confirmClosedLost() {
+      if (!pendingClosedLostOppId) return;
+      const opp = appState.opportunities.find(o => o.id === pendingClosedLostOppId);
+      const reason = document.getElementById('lossReasonSelect').value;
+      if (opp) {
+        opp.stage = 'Closed Lost';
+        opp.lossReason = reason;
+        appState.selectedPathOppId = opp.id;
+        addLog(`Marked ${opp.id} as Closed Lost (Reason: ${reason}).`, 'warning');
+        saveState();
+        renderAll();
+        showToast(`${opp.id} marked Closed Lost with governance reason: ${reason}.`, 'warning');
+      }
+      pendingClosedLostOppId = null;
+      closeModal('closedLostModal');
+    }
+
+    function jumpToCreateQuoteFromGuardrail() {
+      closeModal('quoteGuardrailModal');
+      if (pendingGuardrailOppId) {
+        switchTab('quotes');
+        loadQuoteForOpportunity(pendingGuardrailOppId);
+        showToast('Create & save a commercial quote here before closing the deal as Won.', 'info');
+      }
+    }
+
+    function renderStagePath() {
+      const sel = document.getElementById('activePathOppSelect');
+      if (!sel) return;
+      sel.innerHTML = appState.opportunities.map(o => {
+        const acc = appState.accounts.find(a => a.id === o.accountId);
+        return `<option value="${o.id}" ${o.id === appState.selectedPathOppId ? 'selected' : ''}>${o.id} — ${acc ? acc.name : o.name} (${o.stage})</option>`;
+      }).join('');
+
+      const opp = appState.opportunities.find(o => o.id === sel.value) || appState.opportunities[0];
+      if (!opp) return;
+      appState.selectedPathOppId = opp.id;
+
+      const prob = getStageProb(opp.stage);
+      const weighted = opp.amount * prob / 100;
+      document.getElementById('activePathMeta').innerHTML = `
+        Gross: <b class="text-slate-900">${formatINR(opp.amount)}</b> • Prob: <b class="text-sfBlue">${prob}%</b> • Weighted: <b class="text-sfSuccess">${formatINR(weighted)}</b>
+      `;
+
+      const currentIdx = STAGE_CONFIG.findIndex(s => s.name === opp.stage);
+      const container = document.getElementById('chevronPathContainer');
+      container.innerHTML = STAGE_CONFIG.map((st, idx) => {
+        let style = 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+        if (opp.stage === 'Closed Lost' && st.name === 'Closed Lost') {
+          style = 'bg-sfDanger text-white font-bold';
+        } else if (opp.stage !== 'Closed Lost') {
+          if (idx < currentIdx && st.name !== 'Closed Lost') style = 'bg-sfSuccess text-white font-semibold';
+          else if (idx === currentIdx) style = 'bg-sfBlue text-white font-bold shadow-xs';
+        }
+        return `
+          <button onclick="changeOpportunityStage('${opp.id}', '${st.name}')"
+            class="chevron-step py-2 px-3 text-[11px] sm:text-xs text-center transition cursor-pointer ${style}">
+            ${st.name} (${st.prob}%)
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderOpportunities() {
+      renderStagePath();
+      const search = (document.getElementById('oppSearchInput')?.value || '').toLowerCase();
+      const stageFilter = document.getElementById('oppStageFilter')?.value || 'ALL';
+
+      const filtered = appState.opportunities.filter(o => {
+        const acc = appState.accounts.find(a => a.id === o.accountId) || {};
+        const matchText = [o.id, o.name, acc.name, o.industry].join(' ').toLowerCase().includes(search);
+        const matchStage = stageFilter === 'ALL' || o.stage === stageFilter;
+        return matchText && matchStage;
+      });
+
+      // Render Table View
+      const tbody = document.getElementById('oppTableBody');
+      tbody.innerHTML = filtered.map(o => {
+        const acc = appState.accounts.find(a => a.id === o.accountId) || { name: 'Unknown Account' };
+        const prob = getStageProb(o.stage);
+        const weighted = o.amount * prob / 100;
+        const hasQuote = appState.quotes.some(q => q.oppId === o.id);
+
+        return `
+          <tr onclick="appState.selectedPathOppId='${o.id}'; renderStagePath();" class="hover:bg-slate-50/90 transition cursor-pointer ${appState.selectedPathOppId === o.id ? 'bg-sky-50/50' : ''}">
+            <td class="py-3 px-4 font-bold text-sfBlue whitespace-nowrap">${o.id}</td>
+            <td class="py-3 px-4">
+              <div class="font-bold text-slate-900">${o.name}</div>
+              <div class="text-xs text-slate-500">${acc.name} • ${o.industry}</div>
+              ${o.lossReason ? `<div class="text-[11px] text-red-600 font-medium mt-0.5">Loss Reason: ${o.lossReason}</div>` : ''}
+            </td>
+            <td class="py-3 px-4" onclick="event.stopPropagation()">
+              <select onchange="changeOpportunityStage('${o.id}', this.value)"
+                class="px-2.5 py-1 rounded-lg border border-sfBorder text-xs font-semibold bg-white focus:outline-none focus:border-sfBlue">
+                ${STAGE_CONFIG.map(s => `<option value="${s.name}" ${s.name === o.stage ? 'selected' : ''}>${s.name}</option>`).join('')}
+              </select>
+            </td>
+            <td class="py-3 px-4 text-center font-bold text-slate-700">${prob}%</td>
+            <td class="py-3 px-4 text-right font-semibold text-slate-900 whitespace-nowrap">${formatINR(o.amount)}</td>
+            <td class="py-3 px-4 text-right font-bold text-sfSuccess whitespace-nowrap">${formatINR(weighted)}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap" onclick="event.stopPropagation()">
+              <button onclick="switchTab('quotes'); loadQuoteForOpportunity('${o.id}');"
+                class="px-3 py-1.5 rounded-lg ${hasQuote ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100' : 'bg-sfBlue text-white hover:bg-sfBlueHover'} text-xs font-semibold transition cursor-pointer">
+                <i class="fa-solid fa-file-invoice-dollar mr-1"></i> ${hasQuote ? 'View Quote' : 'Generate Quote'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Render Kanban View
+      const kanban = document.getElementById('oppKanbanView');
+      kanban.innerHTML = STAGE_CONFIG.map(st => {
+        const colOpps = appState.opportunities.filter(o => o.stage === st.name);
+        const colTotal = colOpps.reduce((s, o) => s + Number(o.amount), 0);
+        return `
+          <div class="bg-white rounded-xl border border-sfBorder shadow-sm flex flex-col max-h-[560px]">
+            <div class="p-3 border-b border-sfBorder bg-slate-50 rounded-t-xl">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-xs text-slate-900">${st.name}</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700">${colOpps.length}</span>
+              </div>
+              <div class="text-xs font-extrabold text-sfBlue mt-1">${formatCompactINR(colTotal)} <span class="font-normal text-slate-400">(${st.prob}%)</span></div>
+            </div>
+            <div class="p-2.5 space-y-2.5 overflow-y-auto flex-1">
+              ${colOpps.map(o => {
+                const acc = appState.accounts.find(a => a.id === o.accountId) || { name: '' };
+                return `
+                  <div class="p-3 rounded-lg border border-sfBorder bg-white hover:border-sfBlue shadow-2xs space-y-2">
+                    <div class="text-[11px] font-bold text-sfBlue">${o.id}</div>
+                    <div class="text-xs font-bold text-slate-900 leading-snug">${acc.name}</div>
+                    <div class="text-xs font-extrabold text-slate-800">${formatINR(o.amount)}</div>
+                    <select onchange="changeOpportunityStage('${o.id}', this.value)"
+                      class="w-full px-2 py-1 rounded border border-sfBorder text-[11px] bg-slate-50">
+                      ${STAGE_CONFIG.map(s => `<option value="${s.name}" ${s.name === o.stage ? 'selected' : ''}>Move → ${s.name}</option>`).join('')}
+                    </select>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== MODULE 4: COMMERCIAL QUOTE & CPQ CALCULATOR ====================
+    let activeQuoteDraft = null;
+
+    function calculateQuoteTotals(lines) {
+      let grossSubtotal = 0;
+      let totalDiscount = 0;
+      (lines || []).forEach(line => {
+        const lineGross = (Number(line.qty) || 0) * (Number(line.unitPrice) || 0);
+        const lineDisc = lineGross * ((Number(line.discountPct) || 0) / 100);
+        grossSubtotal += lineGross;
+        totalDiscount += lineDisc;
+      });
+      const taxableValue = Math.max(0, grossSubtotal - totalDiscount);
+      const gstAmount = taxableValue * 0.18;
+      const netPayable = taxableValue + gstAmount;
+      return { grossSubtotal, totalDiscount, taxableValue, gstAmount, netPayable };
+    }
+
+    function renderQuotesTab() {
+      const sel = document.getElementById('quoteOppSelect');
+      sel.innerHTML = appState.opportunities.map(o => {
+        const acc = appState.accounts.find(a => a.id === o.accountId);
+        return `<option value="${o.id}" ${o.id === appState.selectedQuoteOppId ? 'selected' : ''}>${o.id} — ${acc ? acc.name : o.name} (${formatCompactINR(o.amount)})</option>`;
+      }).join('');
+
+      if (!activeQuoteDraft || activeQuoteDraft.oppId !== sel.value) {
+        loadQuoteForOpportunity(sel.value);
+      } else {
+        renderQuoteEditor();
+      }
+    }
+
+    function loadQuoteForOpportunity(oppId) {
+      appState.selectedQuoteOppId = oppId;
+      const sel = document.getElementById('quoteOppSelect');
+      if (sel) sel.value = oppId;
+
+      const opp = appState.opportunities.find(o => o.id === oppId) || appState.opportunities[0];
+      const existing = appState.quotes.find(q => q.oppId === opp.id);
+
+      if (existing) {
+        activeQuoteDraft = JSON.parse(JSON.stringify(existing));
+      } else {
+        const suffix = opp.id.split('-')[2] || '099';
+        activeQuoteDraft = {
+          id: 'QT-2026-' + suffix,
+          oppId: opp.id,
+          accountId: opp.accountId,
+          createdDate: new Date().toISOString().slice(0, 10),
+          lines: [
+            { sku: 'Salesforce Sales Cloud Enterprise CRM (Annual)', qty: 45, unitPrice: 24000, discountPct: 10 },
+            { sku: 'Orane SAP S/4HANA – Salesforce Bi-Directional Connector', qty: 1, unitPrice: 820000, discountPct: 5 },
+            { sku: 'Implementation, Data Migration & UAT Support Package', qty: 1, unitPrice: 500000, discountPct: 4 }
+          ]
+        };
+      }
+      renderQuoteEditor();
+    }
+
+    function renderQuoteEditor() {
+      if (!activeQuoteDraft) return;
+      const opp = appState.opportunities.find(o => o.id === activeQuoteDraft.oppId) || {};
+      const acc = appState.accounts.find(a => a.id === activeQuoteDraft.accountId) || { name: 'Enterprise Client' };
+      const con = appState.contacts.find(c => c.accountId === acc.id) || { name: 'Decision Maker', role: '' };
+
+      document.getElementById('quoteHeaderId').textContent = `Quote #${activeQuoteDraft.id} • Linked Opp: ${opp.id}`;
+      document.getElementById('quoteHeaderTitle').textContent = `${acc.name} — Commercial Proposal Line Items`;
+      document.getElementById('quoteClientSummary').textContent = acc.name;
+      document.getElementById('quoteContactSummary').textContent = `Prepared For: ${con.name} (${con.role})`;
+
+      const tbody = document.getElementById('quoteLinesBody');
+      tbody.innerHTML = activeQuoteDraft.lines.map((line, idx) => {
+        const lineNet = (line.qty * line.unitPrice) * (1 - (line.discountPct / 100));
+        return `
+          <tr>
+            <td class="py-2.5 px-4">
+              <select onchange="updateQuoteLine(${idx}, 'sku', this.value)" class="w-full px-2 py-1.5 rounded border border-sfBorder text-xs font-medium bg-white">
+                ${SKU_CATALOG.map(item => `<option value="${item.sku}" ${item.sku === line.sku ? 'selected' : ''}>${item.sku}</option>`).join('')}
+              </select>
+            </td>
+            <td class="py-2.5 px-3">
+              <input type="number" min="1" value="${line.qty}" oninput="updateQuoteLine(${idx}, 'qty', this.value)"
+                class="w-16 px-2 py-1 rounded border border-sfBorder text-center text-xs font-semibold" />
+            </td>
+            <td class="py-2.5 px-3">
+              <input type="number" min="0" step="1000" value="${line.unitPrice}" oninput="updateQuoteLine(${idx}, 'unitPrice', this.value)"
+                class="w-28 px-2 py-1 rounded border border-sfBorder text-right text-xs font-semibold" />
+            </td>
+            <td class="py-2.5 px-3">
+              <input type="number" min="0" max="50" value="${line.discountPct}" oninput="updateQuoteLine(${idx}, 'discountPct', this.value)"
+                class="w-16 px-2 py-1 rounded border border-sfBorder text-center text-xs font-semibold text-emerald-700" />
+            </td>
+            <td class="py-2.5 px-4 text-right font-bold text-slate-900 whitespace-nowrap">${formatINR(lineNet)}</td>
+            <td class="py-2.5 px-3 text-center">
+              <button onclick="removeQuoteLine(${idx})" class="text-slate-400 hover:text-sfDanger cursor-pointer" title="Remove Line">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const totals = calculateQuoteTotals(activeQuoteDraft.lines);
+      document.getElementById('qGrossSubtotal').textContent = formatINR(totals.grossSubtotal);
+      document.getElementById('qTotalDiscount').textContent = '- ' + formatINR(totals.totalDiscount);
+      document.getElementById('qTaxableValue').textContent = formatINR(totals.taxableValue);
+      document.getElementById('qGstAmount').textContent = '+ ' + formatINR(totals.gstAmount);
+      document.getElementById('qNetPayable').textContent = formatINR(totals.netPayable);
+
+      // Render Saved Quotes Chips
+      document.getElementById('savedQuotesCount').textContent = appState.quotes.length;
+      document.getElementById('savedQuotesChips').innerHTML = appState.quotes.map(q => `
+        <button onclick="loadQuoteForOpportunity('${q.oppId}')"
+          class="px-2.5 py-1 rounded-md text-[11px] font-semibold border transition cursor-pointer ${q.id === activeQuoteDraft.id ? 'bg-sfNavy text-white border-sfNavy' : 'bg-white text-slate-700 border-sfBorder hover:border-sfBlue'}">
+          ${q.id} (${q.oppId})
+        </button>
+      `).join('');
+    }
+
+    function updateQuoteLine(idx, field, val) {
+      if (!activeQuoteDraft) return;
+      if (field === 'sku') {
+        activeQuoteDraft.lines[idx].sku = val;
+        const catalogItem = SKU_CATALOG.find(s => s.sku === val);
+        if (catalogItem) activeQuoteDraft.lines[idx].unitPrice = catalogItem.price;
+      } else {
+        activeQuoteDraft.lines[idx][field] = Number(val) || 0;
+      }
+      renderQuoteEditor();
+    }
+
+    function addQuoteLineItem() {
+      if (!activeQuoteDraft) return;
+      activeQuoteDraft.lines.push({
+        sku: 'Einstein AI Revenue Forecasting & Analytics Add-On',
+        qty: 1,
+        unitPrice: 360000,
+        discountPct: 5
+      });
+      renderQuoteEditor();
+    }
+
+    function removeQuoteLine(idx) {
+      if (!activeQuoteDraft || activeQuoteDraft.lines.length <= 1) {
+        showToast('A commercial quote must contain at least one SKU line item.', 'warning');
+        return;
+      }
+      activeQuoteDraft.lines.splice(idx, 1);
+      renderQuoteEditor();
+    }
+
+    function saveCurrentQuote() {
+      if (!activeQuoteDraft) return;
+      const idx = appState.quotes.findIndex(q => q.id === activeQuoteDraft.id);
+      if (idx >= 0) {
+        appState.quotes[idx] = JSON.parse(JSON.stringify(activeQuoteDraft));
+      } else {
+        appState.quotes.unshift(JSON.parse(JSON.stringify(activeQuoteDraft)));
+      }
+
+      // Sync Opportunity amount with Net Taxable Quote Value
+      const totals = calculateQuoteTotals(activeQuoteDraft.lines);
+      const opp = appState.opportunities.find(o => o.id === activeQuoteDraft.oppId);
+      if (opp && totals.taxableValue > 0) {
+        opp.amount = Math.round(totals.taxableValue);
+      }
+
+      addLog(`Saved Commercial Quote ${activeQuoteDraft.id} (${formatINR(totals.netPayable)} incl. GST) & linked to ${activeQuoteDraft.oppId}.`, 'success');
+      saveState();
+      renderAll();
+      showToast(`Quote ${activeQuoteDraft.id} saved (${formatINR(totals.netPayable)} incl. 18% GST) & linked to Opportunity!`, 'success');
+    }
+
+    function openQuotePreviewModal() {
+      if (!activeQuoteDraft) return;
+      const opp = appState.opportunities.find(o => o.id === activeQuoteDraft.oppId) || {};
+      const acc = appState.accounts.find(a => a.id === activeQuoteDraft.accountId) || { name: 'Enterprise Client', industry: '' };
+      const con = appState.contacts.find(c => c.accountId === acc.id) || { name: 'Decision Maker', role: '', email: '' };
+      const totals = calculateQuoteTotals(activeQuoteDraft.lines);
+
+      document.getElementById('printable-quote-area').innerHTML = `
+        <div class="border-b-2 border-sfNavy pb-4 flex justify-between items-start">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-sfBlue">Orane Consulting • Enterprise CRM Practice</div>
+            <h2 class="text-xl font-extrabold text-sfNavy mt-0.5">COMMERCIAL PROPOSAL & PRICE QUOTE</h2>
+            <p class="text-xs text-slate-500 mt-1">Quote Ref: <b>${activeQuoteDraft.id}</b> • Opportunity: <b>${opp.id}</b> • Date: ${activeQuoteDraft.createdDate}</p>
+          </div>
+          <div class="text-right text-xs">
+            <div class="font-bold text-slate-900">Prepared By: Devesh Gupta</div>
+            <div class="text-slate-500">ERP ID: 0251mMBA289</div>
+            <div class="text-slate-500">Orane SalesCloud AI</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-sfBorder text-xs">
+          <div>
+            <span class="font-bold text-slate-400 uppercase">Client Organization</span>
+            <div class="font-bold text-slate-900 text-sm mt-0.5">${acc.name}</div>
+            <div class="text-slate-600">Sector: ${acc.industry}</div>
+          </div>
+          <div>
+            <span class="font-bold text-slate-400 uppercase">Primary Stakeholder</span>
+            <div class="font-bold text-slate-900 text-sm mt-0.5">${con.name}</div>
+            <div class="text-slate-600">${con.role} • ${con.email}</div>
+          </div>
+        </div>
+
+        <table class="w-full text-left border-collapse text-xs border border-sfBorder">
+          <thead class="bg-sfNavy text-white">
+            <tr>
+              <th class="py-2.5 px-3">#</th>
+              <th class="py-2.5 px-3">Enterprise Solution / Consulting SKU</th>
+              <th class="py-2.5 px-3 text-center">Qty</th>
+              <th class="py-2.5 px-3 text-right">Unit Price</th>
+              <th class="py-2.5 px-3 text-center">Disc %</th>
+              <th class="py-2.5 px-3 text-right">Net Total (₹)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-sfBorder">
+            ${activeQuoteDraft.lines.map((l, i) => {
+              const net = (l.qty * l.unitPrice) * (1 - l.discountPct / 100);
+              return `
+                <tr>
+                  <td class="py-2.5 px-3">${i + 1}</td>
+                  <td class="py-2.5 px-3 font-semibold">${l.sku}</td>
+                  <td class="py-2.5 px-3 text-center">${l.qty}</td>
+                  <td class="py-2.5 px-3 text-right">${formatINR(l.unitPrice)}</td>
+                  <td class="py-2.5 px-3 text-center text-emerald-700 font-bold">${l.discountPct}%</td>
+                  <td class="py-2.5 px-3 text-right font-bold">${formatINR(net)}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+
+        <div class="flex justify-end">
+          <div class="w-72 space-y-1.5 text-xs border border-sfBorder rounded-xl p-4 bg-slate-50">
+            <div class="flex justify-between"><span>Gross List Subtotal:</span><span class="font-semibold">${formatINR(totals.grossSubtotal)}</span></div>
+            <div class="flex justify-between text-emerald-700"><span>Negotiated Discount:</span><span class="font-semibold">- ${formatINR(totals.totalDiscount)}</span></div>
+            <div class="flex justify-between border-t border-sfBorder pt-1.5"><span>Net Taxable Value:</span><span class="font-bold">${formatINR(totals.taxableValue)}</span></div>
+            <div class="flex justify-between"><span>GST (18%):</span><span class="font-semibold">+ ${formatINR(totals.gstAmount)}</span></div>
+            <div class="flex justify-between text-sm font-extrabold text-sfNavy border-t-2 border-sfNavy pt-2 mt-1">
+              <span>Final Payable Total:</span><span>${formatINR(totals.netPayable)}</span>
+            </div>
+          </div>
+        </div>
+      `;
+      openModal('quotePreviewModal');
+    }
+
+    // ==================== MODULE 5: DYNAMIC BUSINESS REPORTS & CHARTS ====================
+    function renderReports() {
+      const sectorFilter = document.getElementById('reportIndustryFilter')?.value || 'ALL';
+      const opps = sectorFilter === 'ALL'
+        ? appState.opportunities
+        : appState.opportunities.filter(o => o.industry === sectorFilter);
+
+      // REPORT 1: Gross vs. Weighted Pipeline by Stage
+      const activeStages = STAGE_CONFIG.filter(s => s.name !== 'Closed Lost');
+      const stageRows = activeStages.map(st => {
+        const stageOpps = opps.filter(o => o.stage === st.name);
+        const gross = stageOpps.reduce((s, o) => s + Number(o.amount), 0);
+        const weighted = gross * (st.prob / 100);
+        return { name: st.name, prob: st.prob, count: stageOpps.length, gross, weighted };
+      });
+
+      const maxStageGross = Math.max(...stageRows.map(r => r.gross), 1);
+
+      document.getElementById('report1Chart').innerHTML = stageRows.map(r => {
+        const grossPct = Math.round((r.gross / maxStageGross) * 100);
+        const weightPct = Math.round((r.weighted / maxStageGross) * 100);
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="font-bold text-slate-700">${r.name} <span class="font-normal text-slate-400">(${r.prob}%)</span></span>
+              <span class="font-semibold text-slate-900">${formatCompactINR(r.gross)} <span class="text-sfBlue font-bold">/ Wtd: ${formatCompactINR(r.weighted)}</span></span>
+            </div>
+            <div class="space-y-1">
+              <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                <div class="bg-sky-300 h-2.5 rounded-full transition-all duration-500" style="width: ${grossPct}%"></div>
+              </div>
+              <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                <div class="bg-sfBlue h-2.5 rounded-full transition-all duration-500" style="width: ${weightPct}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('report1TableBody').innerHTML = stageRows.map(r => `
+        <tr>
+          <td class="py-2 font-semibold text-slate-800">${r.name}</td>
+          <td class="py-2 text-center">${r.count}</td>
+          <td class="py-2 text-center text-slate-500">${r.prob}%</td>
+          <td class="py-2 text-right font-semibold">${formatINR(r.gross)}</td>
+          <td class="py-2 text-right font-bold text-sfBlue">${formatINR(r.weighted)}</td>
+        </tr>
+      `).join('');
+
+      // REPORT 2: Realized Revenue & Win Rate by Industry Vertical
+      const sectors = ['BFSI', 'Manufacturing & FMCG', 'Retail', 'IT & SaaS', 'Healthcare & Pharma', 'Supply Chain & Logistics'];
+      const sectorColors = ['bg-sfNavy', 'bg-sfSuccess', 'bg-sfBlue', 'bg-purple-600', 'bg-amber-500', 'bg-teal-600'];
+
+      const sectorRows = sectors.map((sec, idx) => {
+        const secOpps = appState.opportunities.filter(o => o.industry === sec);
+        const wonOpps = secOpps.filter(o => o.stage === 'Closed Won');
+        const wonRev = wonOpps.reduce((s, o) => s + Number(o.amount), 0);
+        const winRate = secOpps.length > 0 ? Math.round((wonOpps.length / secOpps.length) * 100) : 0;
+        return { sector: sec, total: secOpps.length, won: wonOpps.length, winRate, wonRev, color: sectorColors[idx % sectorColors.length] };
+      });
+
+      const maxSecRev = Math.max(...sectorRows.map(r => r.wonRev), 1);
+
+      document.getElementById('report2Chart').innerHTML = sectorRows.map(r => {
+        const barPct = Math.round((r.wonRev / maxSecRev) * 100);
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="font-bold text-slate-700">${r.sector}</span>
+              <span class="font-bold text-sfSuccess">${formatCompactINR(r.wonRev)} <span class="text-slate-500 font-semibold">(${r.winRate}% Win Rate)</span></span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+              <div class="${r.color} h-3 rounded-full transition-all duration-500" style="width: ${barPct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('report2TableBody').innerHTML = sectorRows.map(r => `
+        <tr>
+          <td class="py-2 font-semibold text-slate-800">${r.sector}</td>
+          <td class="py-2 text-center">${r.total}</td>
+          <td class="py-2 text-center font-semibold text-sfSuccess">${r.won}</td>
+          <td class="py-2 text-center">${r.winRate}%</td>
+          <td class="py-2 text-right font-bold text-sfSuccess">${formatINR(r.wonRev)}</td>
+        </tr>
+      `).join('');
+
+      // Lead Source Attribution Cards
+      const sources = ['Partner Referral', 'Website Inquiry', 'LinkedIn Enterprise', 'Industry Summit'];
+      document.getElementById('leadSourceAttributionGrid').innerHTML = sources.map(src => {
+        const srcOpps = appState.opportunities.filter(o => o.source === src);
+        const srcWon = srcOpps.filter(o => o.stage === 'Closed Won');
+        const rev = srcWon.reduce((s, o) => s + Number(o.amount), 0);
+        const rate = srcOpps.length > 0 ? Math.round((srcWon.length / srcOpps.length) * 100) : 0;
+        return `
+          <div class="p-3.5 rounded-xl border border-sfBorder bg-slate-50/70">
+            <div class="text-xs font-bold text-slate-500">${src}</div>
+            <div class="text-lg font-extrabold text-sfNavy mt-1">${formatCompactINR(rev)}</div>
+            <div class="text-xs text-slate-600 mt-0.5">${srcWon.length}/${srcOpps.length} Won • <b class="text-sfSuccess">${rate}% Conversion</b></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function exportReportsCSV() {
+      const headers = ['Opportunity ID', 'Opportunity Name', 'Account ID', 'Industry', 'Lead Source', 'Stage', 'Win Probability %', 'Gross Amount (INR)', 'Weighted Forecast (INR)'];
+      const rows = appState.opportunities.map(o => {
+        const prob = getStageProb(o.stage);
+        return [o.id, `"${o.name}"`, o.accountId, `"${o.industry}"`, `"${o.source}"`, o.stage, prob, o.amount, Math.round(o.amount * prob / 100)].join(',');
+      });
+      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', 'Orane_SalesCloud_AI_Pipeline_Report_Devesh_Gupta.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('Executive Pipeline CSV Report exported!', 'success');
+    }
+
+    // ==================== HOME OVERVIEW RENDERER ====================
+    function renderHomeOverview() {
+      const readyLeads = appState.leads.filter(l => !l.isConverted && l.status !== 'Unqualified').slice(0, 4);
+      const hotList = document.getElementById('homeHotLeadsList');
+      if (readyLeads.length === 0) {
+        hotList.innerHTML = `<div class="p-5 text-center text-xs text-slate-500">All qualified leads have been converted! Create a new lead to continue.</div>`;
+      } else {
+        hotList.innerHTML = readyLeads.map(l => `
+          <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 transition">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-xs text-sfBlue">${l.id}</span>
+                <span class="font-bold text-sm text-slate-900">${l.company}</span>
+                ${l.id === 'LD-2026-021' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900">Benchmark TC-01</span>' : ''}
+              </div>
+              <div class="text-xs text-slate-500 mt-0.5">${l.name} (${l.role}) • ${l.industry} • Est: <b class="text-slate-800">${formatINR(l.budget)}</b></div>
+            </div>
+            <button onclick="convertLead('${l.id}')" class="px-3.5 py-2 rounded-lg bg-sfBlue hover:bg-sfBlueHover text-white text-xs font-semibold shadow-xs self-start sm:self-auto transition cursor-pointer">
+              <i class="fa-solid fa-bolt mr-1"></i> One-Click Convert
+            </button>
+          </div>
+        `).join('');
+      }
+
+      // Top Active Deals Table
+      const topOpps = appState.opportunities.filter(o => o.stage !== 'Closed Lost').slice(0, 5);
+      document.getElementById('homeTopOppsTable').innerHTML = topOpps.map(o => {
+        const acc = appState.accounts.find(a => a.id === o.accountId) || { name: '' };
+        const prob = getStageProb(o.stage);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-4">
+              <div class="font-bold text-slate-900 text-xs">${acc.name}</div>
+              <div class="text-[11px] text-sfBlue font-semibold">${o.id}</div>
+            </td>
+            <td class="py-2.5 px-4 text-xs font-semibold">${o.stage} (${prob}%)</td>
+            <td class="py-2.5 px-4 text-right text-xs font-semibold">${formatINR(o.amount)}</td>
+            <td class="py-2.5 px-4 text-right text-xs font-bold text-sfSuccess">${formatINR(o.amount * prob / 100)}</td>
+            <td class="py-2.5 px-4 text-center">
+              <button onclick="switchTab('quotes'); loadQuoteForOpportunity('${o.id}');" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-sfBlue hover:text-white text-[11px] font-semibold transition cursor-pointer">Quote</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Live Audit Feed
+      document.getElementById('activityFeedList').innerHTML = appState.logs.map(log => `
+        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/70">
+          <div class="text-[10px] font-bold text-slate-400">${log.time}</div>
+          <div class="text-slate-700 mt-0.5 leading-snug">${log.text}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      updateKPIs();
+      renderHomeOverview();
+      renderLeads();
+      renderAccounts();
+      renderOpportunities();
+      renderQuotesTab();
+      renderReports();
+    }
+
+    // Boot Application on Window Load
+    window.onload = function () {
+      loadState();
+      switchTab('home');
+      renderAll();
+    };
+  </script>
+</body>
+</html>
